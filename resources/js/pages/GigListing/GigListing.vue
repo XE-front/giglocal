@@ -207,7 +207,7 @@ const createNewGig = () => {
                   </span>
                 </td>
                 <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-200">
-                  {{ gig.bookingsCount | 0}}
+                  {{ gig.bookingsCount ?? 0 }}
                 </td>
                 <td class="px-4 py-3 align-top">
                   <span
