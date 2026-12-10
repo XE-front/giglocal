@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import {ref, computed} from 'vue';
 import { Form, Head } from "@inertiajs/vue3";
+import {ref, computed} from 'vue';
 import InputError from "@/components/InputError.vue";
 import PasswordInput from "@/components/PasswordInput.vue";
 import TextLink from "@/components/TextLink.vue";

@@ -1,22 +1,22 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
+import { MapPin, CalendarDays, Star, Bell, CreditCard, Shield } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useInitials } from '@/composables/useInitials';
-import { MapPin, CalendarDays, Star, Bell, CreditCard, Shield } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { edit as editProfile } from '@/routes/profile';
-import { edit as editPassword } from '@/routes/user-password';
 import { show as showTwoFactor } from '@/routes/two-factor';
+import { edit as editPassword } from '@/routes/user-password';
 import type { BreadcrumbItem, User } from '@/types';
 
 type PageProps = {
