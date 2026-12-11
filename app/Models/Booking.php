@@ -14,16 +14,31 @@ class Booking extends Model
         'status',
         'price',
         'price_type',
+        'completed_at',
     ];
 
     protected $casts = [
         'date' => 'date',
+        'completed_at' => 'datetime',
     ];
 
     /** Today's date where the users are, as YYYY-MM-DD. */
     public static function today(): string
     {
         return now('Asia/Manila')->toDateString();
+    }
+
+    /** Either side may mark an accepted booking as done once its day has come. */
+    public function canComplete(): bool
+    {
+        return $this->status === 'accepted'
+            && $this->completed_at === null
+            && $this->date->toDateString() <= self::today();
+    }
+
+    public function review()
+    {
+        return $this->hasOne(Review::class);
     }
 
     public function gig()

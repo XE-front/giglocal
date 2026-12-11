@@ -1,32 +1,11 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
-import { MapPin, Search, Star } from 'lucide-vue-next';
+import { Head } from '@inertiajs/vue3';
+import { Search } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import BookingForm from '@/components/BookingForm.vue';
-import GigImage from '@/components/GigImage.vue';
+import GigCard from '@/components/GigCard.vue';
+import type { GigCardData as Gig } from '@/components/GigCard.vue';
 import PageHeader from '@/components/PageHeader.vue';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { bookingList } from '@/routes';
-import { edit as editGig } from '@/routes/gigs';
-
-type Gig = {
-    id: number;
-    title: string;
-    description: string;
-    category: string | null;
-    provider: string;
-    barangay: string | null;
-    price: number;
-    price_type: string;
-    availability: string;
-    earliest_date: string;
-    requested: boolean;
-    rating: number;
-    reviews: number;
-    image_url: string | null;
-    is_own: boolean;
-};
 
 const props = defineProps<{
     gigs: Gig[];
@@ -39,7 +18,6 @@ const search = ref('');
 const category = ref(props.categories.includes(props.initialCategory) ? props.initialCategory : '');
 const barangay = ref('');
 const maxPrice = ref<number | ''>('');
-const selected = ref<Gig | null>(null);
 
 const filtered = computed(() => {
     const q = search.value.trim().toLowerCase();
@@ -61,8 +39,6 @@ const clearFilters = () => {
     barangay.value = '';
     maxPrice.value = '';
 };
-
-const peso = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 
 const field =
     'h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm focus:border-[#356df1] focus:ring-2 focus:ring-[#356df1]/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900';
@@ -106,29 +82,7 @@ const field =
 
             <ul v-if="filtered.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 <li v-for="gig in filtered" :key="gig.id">
-                    <button
-                        type="button"
-                        class="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-slate-200 text-left transition hover:-translate-y-1 hover:shadow-xl dark:border-neutral-800"
-                        @click="selected = gig"
-                    >
-                        <GigImage :src="gig.image_url" :category="gig.category" class="h-40 w-full" />
-                        <span class="flex flex-1 flex-col p-5">
-                            <span class="text-xs font-bold text-[#356df1]">{{ gig.category }}</span>
-                            <span class="mt-1 text-lg font-bold">{{ gig.title }}</span>
-                            <span class="mt-1 text-sm text-slate-500 dark:text-neutral-400">by {{ gig.is_own ? 'you' : gig.provider }}</span>
-                            <span class="mt-3 line-clamp-2 text-sm text-slate-600 dark:text-neutral-300">{{ gig.description }}</span>
-                            <span class="mt-auto flex items-end justify-between gap-3 pt-4">
-                                <span class="flex items-center gap-1 text-sm text-slate-500 dark:text-neutral-400">
-                                    <MapPin class="size-4" aria-hidden="true" />
-                                    {{ gig.barangay ?? 'Not specified' }}
-                                </span>
-                                <span class="text-right">
-                                    <span class="block font-extrabold">{{ peso.format(gig.price) }}</span>
-                                    <span class="block text-xs text-slate-500 dark:text-neutral-400">{{ gig.price_type }}</span>
-                                </span>
-                            </span>
-                        </span>
-                    </button>
+                    <GigCard :gig="gig" />
                 </li>
             </ul>
 
@@ -139,48 +93,5 @@ const field =
                 </p>
             </div>
         </div>
-
-        <Dialog :open="selected !== null" @update:open="(open: boolean) => !open && (selected = null)">
-            <DialogContent v-if="selected" class="max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>{{ selected.title }}</DialogTitle>
-                    <DialogDescription>{{ selected.category }} · by {{ selected.provider }}</DialogDescription>
-                </DialogHeader>
-                <p class="text-sm whitespace-pre-line">{{ selected.description }}</p>
-                <dl class="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-muted-foreground">Price</dt>
-                        <dd class="font-bold">{{ peso.format(selected.price) }} {{ selected.price_type }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-muted-foreground">Barangay</dt>
-                        <dd class="font-bold">{{ selected.barangay ?? 'Not specified' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-muted-foreground">Availability</dt>
-                        <dd class="font-bold">{{ selected.availability }}</dd>
-                    </div>
-                    <div v-if="selected.reviews">
-                        <dt class="text-muted-foreground">Rating</dt>
-                        <dd class="flex items-center gap-1 font-bold">
-                            <Star class="size-4 fill-amber-400 text-amber-400" aria-hidden="true" />
-                            {{ selected.rating.toFixed(1) }} ({{ selected.reviews }})
-                        </dd>
-                    </div>
-                </dl>
-                <Link
-                    v-if="selected.is_own"
-                    :href="editGig(selected.id)"
-                    class="rounded-md bg-[#356df1] py-3 text-center text-sm font-bold text-white"
-                >
-                    Edit your gig
-                </Link>
-                <p v-else-if="selected.requested" class="rounded-md bg-muted p-3 text-center text-sm text-muted-foreground">
-                    You sent a request for this gig.
-                    <Link :href="bookingList()" class="font-bold text-[#356df1]">See its status</Link>
-                </p>
-                <BookingForm v-else :key="selected.id" :gig-id="selected.id" :earliest="selected.earliest_date" />
-            </DialogContent>
-        </Dialog>
     </AppLayout>
 </template>

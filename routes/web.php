@@ -6,7 +6,9 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BrowseGigController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GigListingController;
+use App\Http\Controllers\GigPageController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProviderController;
 
 Route::inertia('/', 'Welcome', [
     'canRegister' => Features::enabled(Features::registration()),
@@ -20,6 +22,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('booking-list', [BookingController::class, 'index'])->name('booking-list');
     Route::post('gigs/{gig}/bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::patch('bookings/{booking}', [BookingController::class, 'respond'])->name('bookings.respond');
+    Route::patch('bookings/{booking}/complete', [BookingController::class, 'complete'])->name('bookings.complete');
+    Route::post('bookings/{booking}/review', [BookingController::class, 'review'])->name('bookings.review');
+
+    Route::get('gigs/{gig}', GigPageController::class)->whereNumber('gig')->name('gigs.show');
+    Route::get('people/{user}', ProviderController::class)->whereNumber('user')->name('providers.show');
 
     Route::get('profile', [ProfileController::class, 'show'])->name('profile-page');
     Route::get('my-gigs', [GigListingController::class, 'index'])->name('my-gigs');

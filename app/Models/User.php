@@ -50,4 +50,31 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
+
+    /** Ratings and finished jobs for this person as a provider. */
+    public function reputation(): array
+    {
+        $reviews = Review::where('provider_id', $this->id)->with('reviewer')->latest('id')->get();
+
+        return [
+            'rating' => $reviews->isEmpty() ? null : round($reviews->avg('rating'), 1),
+            'count' => $reviews->count(),
+            'completed' => Booking::whereRelation('gig', 'user_id', $this->id)
+                ->whereNotNull('completed_at')
+                ->count(),
+            'reviews' => $reviews->map(fn (Review $review) => self::presentReview($review))->all(),
+        ];
+    }
+
+    public static function presentReview(Review $review): array
+    {
+        return [
+            'id' => $review->id,
+            'reviewer' => $review->reviewer->name,
+            'rating' => $review->rating,
+            'comment' => $review->comment,
+            'gig_title' => $review->gig_title,
+            'date' => $review->created_at->toFormattedDateString(),
+        ];
+    }
 }

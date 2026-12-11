@@ -3,9 +3,12 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { CalendarDays } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import PageHeader from '@/components/PageHeader.vue';
+import RatingForm from '@/components/RatingForm.vue';
+import Stars from '@/components/Stars.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { browseGigs } from '@/routes';
-import { respond } from '@/routes/bookings';
+import { complete, respond } from '@/routes/bookings';
+import { show as showGig } from '@/routes/gigs';
 
 type Booking = {
     id: number;
@@ -16,7 +19,10 @@ type Booking = {
     message: string | null;
     price: number;
     price_type: string;
-    status: 'pending' | 'accepted' | 'declined';
+    status: 'pending' | 'accepted' | 'declined' | 'completed';
+    gig_id: number | null;
+    can_complete: boolean;
+    review: { rating: number; comment: string | null } | null;
 };
 
 const props = defineProps<{ received: Booking[]; sent: Booking[] }>();
@@ -50,6 +56,18 @@ const answer = (booking: Booking, status: 'accepted' | 'declined') => {
     );
 };
 
+const markDone = (booking: Booking) => {
+    router.patch(
+        complete(booking.id).url,
+        {},
+        {
+            preserveScroll: true,
+            onStart: () => (busy.value = booking.id),
+            onFinish: () => (busy.value = null),
+        },
+    );
+};
+
 const peso = new Intl.NumberFormat('en-PH', {
     style: 'currency',
     currency: 'PHP',
@@ -59,6 +77,7 @@ const statusClass = {
     pending: 'bg-amber-100 text-amber-700',
     accepted: 'bg-emerald-100 text-emerald-700',
     declined: 'bg-rose-100 text-rose-700',
+    completed: 'bg-blue-100 text-blue-700',
 };
 </script>
 
@@ -101,7 +120,14 @@ const statusClass = {
                     class="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 p-5 dark:border-neutral-800"
                 >
                     <div class="min-w-0 flex-1 basis-64">
-                        <p class="font-bold">{{ booking.service }}</p>
+                        <Link
+                            v-if="booking.gig_id"
+                            :href="showGig(booking.gig_id)"
+                            class="font-bold hover:text-[#356df1]"
+                        >
+                            {{ booking.service }}
+                        </Link>
+                        <p v-else class="font-bold">{{ booking.service }}</p>
                         <p class="text-sm text-slate-500 dark:text-neutral-400">
                             {{ tab === 'received' ? 'From' : 'With' }}
                             {{ booking.person }} · {{ booking.date }}
@@ -151,7 +177,37 @@ const statusClass = {
                                 Accept
                             </button>
                         </div>
+                        <button
+                            v-if="booking.can_complete"
+                            type="button"
+                            class="rounded-md bg-[#356df1] px-4 py-2 text-sm font-bold text-white hover:bg-[#2757cc] disabled:opacity-50"
+                            :disabled="busy === booking.id"
+                            @click="markDone(booking)"
+                        >
+                            Mark as done
+                        </button>
                     </div>
+
+                    <div v-if="booking.review" class="w-full border-t pt-4">
+                        <p class="flex items-center gap-2 text-sm font-bold">
+                            {{
+                                tab === 'sent' ? 'Your rating' : 'Their rating'
+                            }}
+                            <Stars :value="booking.review.rating" />
+                        </p>
+                        <p
+                            v-if="booking.review.comment"
+                            class="mt-1 text-sm break-words"
+                        >
+                            {{ booking.review.comment }}
+                        </p>
+                    </div>
+                    <RatingForm
+                        v-else-if="
+                            tab === 'sent' && booking.status === 'completed'
+                        "
+                        :booking-id="booking.id"
+                    />
                 </li>
             </ul>
 

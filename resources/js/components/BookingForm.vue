@@ -14,7 +14,7 @@ const submit = () => {
 </script>
 
 <template>
-    <form class="flex flex-col gap-3 border-t pt-4" @submit.prevent="submit">
+    <form class="flex flex-col gap-3" @submit.prevent="submit">
         <p class="text-sm font-bold">Pick a date</p>
         <Calendar
             v-model="form.date"

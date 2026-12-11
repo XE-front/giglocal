@@ -82,4 +82,61 @@ class BookingTest extends TestCase
 
         $this->assertSame(0, Booking::count());
     }
+
+    public function test_only_the_customer_can_rate_a_finished_booking_once()
+    {
+        $gig = $this->gig();
+        $customer = User::factory()->create();
+        $this->actingAs($customer)->post(route('bookings.store', $gig), ['date' => Booking::today()]);
+        $booking = Booking::first();
+
+        // Not before it is accepted and done.
+        $this->patch(route('bookings.complete', $booking))->assertStatus(409);
+        $this->post(route('bookings.review', $booking), ['rating' => 5])->assertStatus(409);
+
+        $booking->update(['status' => 'accepted']);
+        $this->actingAs(User::factory()->create())->patch(route('bookings.complete', $booking))->assertForbidden();
+        $this->actingAs($gig->user)->patch(route('bookings.complete', $booking))->assertRedirect();
+        $this->post(route('bookings.review', $booking), ['rating' => 5])->assertForbidden();
+
+        $this->actingAs($customer)->post(route('bookings.review', $booking), ['rating' => 6])->assertSessionHasErrors('rating');
+        $this->post(route('bookings.review', $booking), ['rating' => 4, 'comment' => 'Great'])->assertSessionHasNoErrors();
+        $this->post(route('bookings.review', $booking), ['rating' => 1])->assertStatus(409);
+
+        $this->assertSame(1, $gig->refresh()->total_reviews);
+        $this->get(route('providers.show', $gig->user))->assertInertia(fn ($page) => $page
+            ->where('reputation.count', 1)
+            ->where('reputation.completed', 1)
+            ->where('reputation.reviews.0.comment', 'Great')
+            ->missing('provider.email'));
+
+        // Deleting the gig must not erase the rating.
+        $this->actingAs($gig->user)->delete(route('gigs.destroy', $gig));
+        $this->assertSame(4.0, (float) $gig->user->reputation()['rating']);
+    }
+
+    public function test_a_gig_page_hides_private_details_and_paused_gigs()
+    {
+        $gig = $this->gig(['street' => '12 Private Street']);
+
+        $this->actingAs(User::factory()->create())->get(route('gigs.show', $gig))
+            ->assertOk()
+            ->assertDontSee('12 Private Street')
+            ->assertDontSee($gig->user->email);
+        $this->assertSame(1, (int) $gig->refresh()->views_count);
+
+        $gig->update(['status' => 'inactive']);
+        $this->get(route('gigs.show', $gig))->assertNotFound();
+        $this->actingAs($gig->user)->get(route('gigs.show', $gig))->assertOk();
+    }
+
+    public function test_a_future_booking_cannot_be_marked_done()
+    {
+        $gig = $this->gig();
+        $this->actingAs(User::factory()->create())
+            ->post(route('bookings.store', $gig), ['date' => now()->addWeek()->toDateString()]);
+        Booking::first()->update(['status' => 'accepted']);
+
+        $this->patch(route('bookings.complete', Booking::first()))->assertStatus(409);
+    }
 }

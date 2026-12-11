@@ -12,6 +12,7 @@ class ProfileController extends Controller
 
         return inertia('ProfilePage', [
             'user' => $user,
+            'reputation' => $user->reputation(),
         ]);
     }
 }
