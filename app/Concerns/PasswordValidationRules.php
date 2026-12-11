@@ -15,13 +15,13 @@ trait PasswordValidationRules
     protected function passwordRules(): array
     {
         return [
-            'required', 
-            'string', 
+            'required',
+            'string',
             Password::min(9)
                 ->letters()
                 ->mixedCase()
                 ->numbers()
-                ->symbols(), 
+                ->symbols(),
             'confirmed'];
     }
 

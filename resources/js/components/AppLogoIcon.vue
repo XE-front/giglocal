@@ -13,14 +13,10 @@ defineProps<Props>();
 </script>
 
 <template>
-    
     <img
         src="/logo/GigLocalIcon.png"
         alt="App Logo Icon"
-        :class="['w-35 h-10 rounded-xl', className]"
+        :class="['h-10 w-35 rounded-xl', className]"
         v-bind="$attrs"
-        
     />
-   
-    
 </template>

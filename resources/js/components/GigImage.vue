@@ -35,7 +35,9 @@ const icons = {
     'Event & Services': PartyPopper,
 };
 
-const icon = computed(() => icons[props.category as keyof typeof icons] ?? Wrench);
+const icon = computed(
+    () => icons[props.category as keyof typeof icons] ?? Wrench,
+);
 
 // Falls back to the icon when the file is missing or unreadable.
 const failed = ref(false);
@@ -46,8 +48,22 @@ watch(
 </script>
 
 <template>
-    <div class="flex items-center justify-center overflow-hidden bg-blue-50 text-[#3b55a0] dark:bg-neutral-800 dark:text-blue-300">
-        <img v-if="src && !failed" :src="src" alt="" loading="lazy" class="size-full object-cover" @error="failed = true" />
-        <component :is="icon" v-else class="size-2/5 max-h-14 max-w-14" aria-hidden="true" />
+    <div
+        class="flex items-center justify-center overflow-hidden bg-blue-50 text-[#3b55a0] dark:bg-neutral-800 dark:text-blue-300"
+    >
+        <img
+            v-if="src && !failed"
+            :src="src"
+            alt=""
+            loading="lazy"
+            class="size-full object-cover"
+            @error="failed = true"
+        />
+        <component
+            :is="icon"
+            v-else
+            class="size-2/5 max-h-14 max-w-14"
+            aria-hidden="true"
+        />
     </div>
 </template>

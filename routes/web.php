@@ -1,7 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Laravel\Fortify\Features;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BrowseGigController;
 use App\Http\Controllers\DashboardController;
@@ -9,6 +7,8 @@ use App\Http\Controllers\GigListingController;
 use App\Http\Controllers\GigPageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProviderController;
+use Illuminate\Support\Facades\Route;
+use Laravel\Fortify\Features;
 
 Route::inertia('/', 'Welcome', [
     'canRegister' => Features::enabled(Features::registration()),

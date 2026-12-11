@@ -22,7 +22,7 @@ class Gig extends Model
         'rating_avg',
         'total_reviews',
         'completion_count',
-        "views_count"
+        'views_count',
     ];
 
     protected $casts = [

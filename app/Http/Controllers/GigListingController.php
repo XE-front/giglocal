@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Barangay;
 use App\Models\Gig;
 use App\Models\GigsCategory;
-use App\Models\Barangay;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +18,7 @@ class GigListingController extends Controller
     {
         $categories = GigsCategory::all(['id', 'name']);
         $barangays = Barangay::all(['id', 'barangay_name as name']);
+
         // You can also fetch barangays here if needed
         return Inertia::render('GigListing/AddGigPage', [
             'categories' => $categories,
@@ -54,10 +55,11 @@ class GigListingController extends Controller
 
         return redirect()->route('my-gigs')->with('success', 'Gig created successfully!');
     }
+
     public function saveDraft(Request $request)
     {
         $validated = $request->validate([
-           'title' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'category_id' => 'required|exists:gigs_categories,id',
             'description' => 'required|string',
             'street' => 'nullable|string|max:255',
@@ -91,24 +93,25 @@ class GigListingController extends Controller
 
         return Inertia::render('GigListing/EditGigPage', [
             'categories' => $categories,
-            'barangays'  => $barangays,
-            'gig'        => [
-                'id'          => $gig->id,
-                'title'       => $gig->title,
+            'barangays' => $barangays,
+            'gig' => [
+                'id' => $gig->id,
+                'title' => $gig->title,
                 'category_id' => $gig->category_id,
                 'description' => $gig->description,
-                'street'      => $gig->street,
-                'barangay'    => $gig->barangay,
-                'price'       => $gig->price,
-                'price_type'  => $gig->price_type,
-                'availability'=> optional($gig->availability)->toDateString(),
+                'street' => $gig->street,
+                'barangay' => $gig->barangay,
+                'price' => $gig->price,
+                'price_type' => $gig->price_type,
+                'availability' => optional($gig->availability)->toDateString(),
                 'post_status' => $gig->post_status,
-                'status'      => $gig->status,
-                'image_url'   => $gig->image ? asset('storage/' . $gig->image) : null,
+                'status' => $gig->status,
+                'image_url' => $gig->image ? asset('storage/'.$gig->image) : null,
             ],
             'isDraftEdit' => $gig->post_status === 'draft',
         ]);
     }
+
     public function update(Request $request, Gig $gig)
     {
         Gate::authorize('update', $gig);
@@ -222,9 +225,10 @@ class GigListingController extends Controller
                     'status' => $gig->status === 'active' ? 'active' : 'paused',
                     'created_at' => $gig->created_at->toFormattedDateString(),
                     'archived' => $gig->post_status === 'archived',
-                    'image_url' => $gig->image ? asset('storage/' . $gig->image) : null,
+                    'image_url' => $gig->image ? asset('storage/'.$gig->image) : null,
                 ];
             });
+
         return Inertia::render('GigListing/GigListing', [
             'gigs' => $gigs,
         ]);
@@ -248,13 +252,13 @@ class GigListingController extends Controller
                     'price_type' => $gig->price_type,
                     'availability' => $gig->availability ? $gig->availability->toDateString() : null,
                     'status' => $gig->status,
-                    'image_url' => $gig->image ? asset('storage/' . $gig->image) : null,
+                    'image_url' => $gig->image ? asset('storage/'.$gig->image) : null,
                     'updated_at' => $gig->updated_at->toDateTimeString(),
                 ];
             });
+
         return Inertia::render('GigListing/GigDrafts', [
             'gigs' => $gigs,
         ]);
     }
-
 }
