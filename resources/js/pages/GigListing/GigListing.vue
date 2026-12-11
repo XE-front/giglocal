@@ -1,324 +1,239 @@
 <script setup lang="ts">
-import { Head, Link, router} from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Pause, Pencil, Play, Plus, Search, Trash2 } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
+import GigImage from '@/components/GigImage.vue';
+import PageHeader from '@/components/PageHeader.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { dashboard } from '@/routes';
-import type { BreadcrumbItem } from '@/types';
-
-const breadcrumbs: BreadcrumbItem[] = [
-  { title: 'Dashboard', href: dashboard() },
-  { title: 'My Gigs', href: '/my-gigs' },
-];
-
-type GigStatus = 'active' | 'paused';
+import {
+    create as createGig,
+    destroy,
+    edit as editGig,
+    status as gigStatus,
+} from '@/routes/gigs';
+import { drafts } from '@/routes/my-gigs';
 
 type Gig = {
-  id: number;
-  title: string;
-  category: string;
-  price: string;
-  price_type: string;
-  status: GigStatus;
-  createdAt: string;
-  bookingsCount: number;
+    id: number;
+    title: string;
+    category: string | null;
+    barangay: string | null;
+    price: string | number;
+    price_type: string;
+    status: 'active' | 'paused';
+    archived: boolean;
+    created_at: string;
+    image_url: string | null;
 };
 
-const props = defineProps<{
-  gigs: Gig[];
-}>();
+const props = defineProps<{ gigs: Gig[] }>();
 
-const gigs = ref<Gig[]>([...props.gigs]);
+const search = ref('');
+const filter = ref<'all' | Gig['status']>('all');
+const filters = [
+    { value: 'all', label: 'All' },
+    { value: 'active', label: 'Active' },
+    { value: 'paused', label: 'Paused' },
+] as const;
 
-const searchTerm = ref('');
-const statusFilter = ref<'all' | GigStatus>('all');
+const filtered = computed(() => {
+    const q = search.value.trim().toLowerCase();
 
-const filteredGigs = computed(() =>
-  gigs.value.filter((gig) => {
-    if (statusFilter.value !== 'all' && gig.status !== statusFilter.value) {
-      return false;
-    }
-
-    if (!searchTerm.value.trim()) return true;
-    const q = searchTerm.value.toLowerCase();
-
-    return (
-      gig.title.toLowerCase().includes(q) ||
-      gig.category.toLowerCase().includes(q)
+    return props.gigs.filter(
+        (gig) =>
+            (filter.value === 'all' || gig.status === filter.value) &&
+            (!q ||
+                gig.title.toLowerCase().includes(q) ||
+                (gig.category ?? '').toLowerCase().includes(q)),
     );
-  }),
-);
+});
 
-const statusBadgeClass = (status: GigStatus) => {
-  return status === 'active'
-    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-    : 'bg-slate-100 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200';
-};
+const peso = new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+});
 
-// Stub actions – later these should call Inertia form/POST routes
 const toggleStatus = (gig: Gig) => {
-  gig.status = gig.status === 'active' ? 'paused' : 'active';
-};
-const goToEdit = (gigId: number) => {
-  router.visit(`gigs/${gigId}/edit`);
+    router.patch(gigStatus(gig.id).url, {}, { preserveScroll: true });
 };
 
-const deleteGig = (gigId: number) => {
-  if (!confirm('Are you sure you want to delete this gig?')) return;
-  gigs.value = gigs.value.filter((g) => g.id !== gigId);
+const deleteGig = (gig: Gig) => {
+    if (!confirm(`Delete "${gig.title}"? This cannot be undone.`)) return;
+
+    router.delete(destroy(gig.id).url, { preserveScroll: true });
 };
 
-const createNewGig = () => {
-    router.visit('/add-gig');
-};
+const action =
+    'inline-flex items-center gap-1.5 rounded-md border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-neutral-700 dark:hover:bg-neutral-800';
 </script>
 
 <template>
-  <Head title="My Gigs" />
+    <Head title="My gigs" />
 
-  <AppLayout :breadcrumbs="breadcrumbs">
-    <div class="flex h-full flex-1 flex-col gap-6 bg-white dark:bg-slate-950 p-4">
-      <!-- Header -->
-      <section
-        class="rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 text-white shadow-md"
-      >
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 class="flex items-center gap-2 text-2xl font-bold">
-              <span>🛠️</span>
-              <span>My Gigs (Provider)</span>
-            </h1>
-            <p class="mt-1 text-sm text-emerald-100">
-              Manage the services you offer and keep your listings up to date.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-emerald-700 shadow-sm hover:bg-emerald-50"
-            @click="createNewGig"
-          >
-            <span>＋</span>
-            <span>Add New Gig</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Filters -->
-      <section
-        class="rounded-xl bg-white dark:bg-slate-800 px-6 py-4 shadow-sm border border-slate-200 dark:border-slate-700"
-      >
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
-              Your gig listings
-            </h2>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Search and filter through the gigs you offer as a provider.
-            </p>
-          </div>
-
-          <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
-            <div class="relative w-full md:w-64">
-              <span
-                class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"
-              >
-                🔍
-              </span>
-              <input
-                v-model="searchTerm"
-                type="text"
-                placeholder="Search by title or category"
-                class="w-full rounded-lg border border-slate-200 bg-white px-9 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
-              />
-            </div>
-
-            <select
-              v-model="statusFilter"
-              class="md:ml-3 w-full md:w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
-            >
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="paused">Paused</option>
-            </select>
-          </div>
-        </div>
-      </section>
-
-      <!-- Drafts navigation -->
-      <div class="flex justify-end">
-        <Link
-          href="/my-gigs/drafts"
-          class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-800"
+    <AppLayout>
+        <div
+            class="mx-auto flex w-full max-w-7xl flex-col gap-6 text-slate-900 dark:text-neutral-100"
         >
-          View Drafts
-        </Link>
-      </div>
+            <PageHeader
+                title="My gigs"
+                description="Manage the services you offer."
+            >
+                <div class="flex gap-3">
+                    <Link
+                        :href="drafts()"
+                        class="rounded-md border border-slate-300 px-5 py-3 text-sm font-bold hover:bg-slate-50 dark:border-neutral-700 dark:hover:bg-neutral-800"
+                    >
+                        Drafts
+                    </Link>
+                    <Link
+                        :href="createGig()"
+                        class="inline-flex items-center gap-2 rounded-md bg-[#356df1] px-5 py-3 text-sm font-bold text-white hover:bg-[#2757cc]"
+                    >
+                        <Plus class="size-4" aria-hidden="true" />
+                        Add a gig
+                    </Link>
+                </div>
+            </PageHeader>
 
-      <!-- Gig list -->
-      <section
-        class="rounded-xl bg-white dark:bg-slate-800 px-4 py-4 shadow-sm border border-slate-200 dark:border-slate-700"
-      >
-        <!-- Desktop table -->
-        <div class="hidden md:block">
-          <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm">
-            <thead class="bg-slate-50 dark:bg-slate-900/40">
-              <tr>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Gig
-                </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Category
-                </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Price
-                </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Bookings
-                </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Status
-                </th>
-                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
-              <tr
-                v-for="gig in filteredGigs"
-                :key="gig.id"
-                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition"
-              >
-                <td class="px-4 py-3 align-top">
-                  <p class="font-medium text-slate-900 dark:text-white">
-                    {{ gig.title }}
-                  </p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Created {{ gig.createdAt }}
-                  </p>
-                </td>
-                <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-200">
-                  {{ gig.category }}
-                </td>
-                <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-200">
-                  {{ gig.price }}
-                  <span class="text-xs text-slate-500 dark:text-slate-400">
-                    / {{ gig.price_type.replace('per ', '') }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-200">
-                  {{ gig.bookingsCount ?? 0 }}
-                </td>
-                <td class="px-4 py-3 align-top">
-                  <span
-                    class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
-                    :class="statusBadgeClass(gig.status)"
-                  >
-                    {{ gig.status === 'active' ? 'Active' : 'Paused' }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 align-top text-right">
-                  <div class="inline-flex items-center gap-2">
-                    <button
-                      type="button"
-                      class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"
-                      @click="toggleStatus(gig)"
-                    >
-                      {{ gig.status === 'active' ? 'Pause' : 'Activate' }}
-                    </button>
-                    <button
-                      type="button"
-                      class="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"
-                      @click="goToEdit(gig.id)"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      class="rounded-full border border-rose-200 px-3 py-1 text-xs font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-300 dark:hover:bg-rose-950/40"
-                      @click="deleteGig(gig.id)"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-
-              <tr v-if="!filteredGigs.length">
-                <td
-                  colspan="6"
-                  class="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400"
+            <section
+                class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"
+            >
+                <div
+                    class="inline-flex self-start rounded-full bg-slate-100 p-1 text-sm font-bold dark:bg-neutral-900"
                 >
-                  You don’t have any gigs that match these filters yet.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                    <button
+                        v-for="option in filters"
+                        :key="option.value"
+                        type="button"
+                        class="rounded-full px-4 py-2"
+                        :class="
+                            filter === option.value
+                                ? 'bg-white shadow dark:bg-neutral-700'
+                                : 'text-slate-500'
+                        "
+                        :aria-pressed="filter === option.value"
+                        @click="filter = option.value"
+                    >
+                        {{ option.label }}
+                    </button>
+                </div>
+                <label class="relative sm:w-72">
+                    <span class="sr-only">Search your gigs</span>
+                    <Search
+                        class="pointer-events-none absolute top-3.5 left-3 size-4 text-slate-400"
+                        aria-hidden="true"
+                    />
+                    <input
+                        v-model="search"
+                        type="search"
+                        placeholder="Search by title or category"
+                        class="h-11 w-full rounded-md border border-slate-200 bg-white pr-3 pl-9 text-sm focus:border-[#356df1] focus:ring-2 focus:ring-[#356df1]/20 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
+                    />
+                </label>
+            </section>
 
-        <!-- Mobile cards -->
-        <div class="space-y-3 md:hidden">
-          <div
-            v-for="gig in filteredGigs"
-            :key="gig.id"
-            class="rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <h3 class="font-semibold text-slate-900 dark:text-white">
-                  {{ gig.title }}
-                </h3>
-                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  {{ gig.category }} • Created {{ gig.createdAt }}
+            <ul v-if="filtered.length" class="space-y-3">
+                <li
+                    v-for="gig in filtered"
+                    :key="gig.id"
+                    class="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 md:flex-row md:items-center dark:border-neutral-800"
+                >
+                    <GigImage
+                        :src="gig.image_url"
+                        :category="gig.category"
+                        class="h-40 w-full shrink-0 rounded-xl md:size-24"
+                    />
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="truncate text-lg font-bold">
+                                {{ gig.title }}
+                            </h2>
+                            <span
+                                class="rounded-full px-2.5 py-0.5 text-xs font-bold"
+                                :class="
+                                    gig.status === 'active'
+                                        ? 'bg-emerald-100 text-emerald-700'
+                                        : 'bg-amber-100 text-amber-700'
+                                "
+                            >
+                                {{
+                                    gig.status === 'active'
+                                        ? 'Active'
+                                        : 'Paused'
+                                }}
+                            </span>
+                            <span
+                                v-if="gig.archived"
+                                class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-600"
+                            >
+                                Archived
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-500 dark:text-neutral-400">
+                            {{
+                                [
+                                    gig.category,
+                                    gig.barangay,
+                                    `Created ${gig.created_at}`,
+                                ]
+                                    .filter(Boolean)
+                                    .join(' · ')
+                            }}
+                        </p>
+                        <p class="mt-1 font-extrabold">
+                            {{ peso.format(Number(gig.price)) }}
+                            <span
+                                class="text-sm font-semibold text-slate-500 dark:text-neutral-400"
+                                >{{ gig.price_type }}</span
+                            >
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            type="button"
+                            :class="action"
+                            @click="toggleStatus(gig)"
+                        >
+                            <Pause
+                                v-if="gig.status === 'active'"
+                                class="size-4"
+                                aria-hidden="true"
+                            />
+                            <Play v-else class="size-4" aria-hidden="true" />
+                            {{ gig.status === 'active' ? 'Pause' : 'Activate' }}
+                        </button>
+                        <Link :href="editGig(gig.id)" :class="action">
+                            <Pencil class="size-4" aria-hidden="true" />
+                            Edit
+                        </Link>
+                        <button
+                            type="button"
+                            :class="action"
+                            class="text-rose-600"
+                            @click="deleteGig(gig)"
+                        >
+                            <Trash2 class="size-4" aria-hidden="true" />
+                            Delete
+                        </button>
+                    </div>
+                </li>
+            </ul>
+
+            <div
+                v-else
+                class="rounded-2xl border border-dashed border-slate-300 p-12 text-center dark:border-neutral-700"
+            >
+                <p class="font-bold">
+                    {{ gigs.length ? 'No gigs match' : 'You have no gigs yet' }}
                 </p>
-              </div>
-              <span
-                class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
-                :class="statusBadgeClass(gig.status)"
-              >
-                {{ gig.status === 'active' ? 'Active' : 'Paused' }}
-              </span>
+                <p class="mt-1 text-sm text-slate-500 dark:text-neutral-400">
+                    {{
+                        gigs.length
+                            ? 'Try another filter or search.'
+                            : 'Add your first gig so neighbors can find you.'
+                    }}
+                </p>
             </div>
-
-            <div class="mt-3 flex items-center justify-between">
-              <p class="text-sm font-medium text-slate-900 dark:text-white">
-                {{ gig.price }}
-              </p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">
-                {{ gig.bookingsCount }} bookings
-              </p>
-            </div>
-
-            <div class="mt-3 flex items-center justify-end gap-2 text-xs">
-              <button
-                type="button"
-                class="rounded-full border border-slate-200 px-3 py-1 font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"
-                @click="toggleStatus(gig)"
-              >
-                {{ gig.status === 'active' ? 'Pause' : 'Activate' }}
-              </button>
-              <button
-                type="button"
-                class="rounded-full border border-slate-200 px-3 py-1 font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-600 dark:text-slate-100 dark:hover:bg-slate-700"
-                @click="goToEdit(gig.id)"
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                class="rounded-full border border-rose-200 px-3 py-1 font-medium text-rose-700 hover:bg-rose-50 dark:border-rose-700 dark:text-rose-300 dark:hover:bg-rose-950/40"
-                @click="deleteGig(gig.id)"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-
-          <p v-if="!filteredGigs.length" class="text-center text-sm text-slate-500 dark:text-slate-400">
-            You don’t have any gigs that match these filters yet.
-          </p>
         </div>
-      </section>
-    </div>
-  </AppLayout>
+    </AppLayout>
 </template>

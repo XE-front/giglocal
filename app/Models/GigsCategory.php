@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class GigsCategory extends Model
 {
-        
     protected $table = 'gigs_categories';
 
     protected $fillable = [

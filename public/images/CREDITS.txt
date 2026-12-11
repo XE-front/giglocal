@@ -1,0 +1,10 @@
+Photos from Unsplash (https://unsplash.com/license): free for commercial use, attribution not required.
+Source: https://images.unsplash.com/<id>
+
+hero.jpg             photo-1759860002322-ae2b64242efc
+about-delivery.jpg   photo-1707817812089-586ca2bfe711
+about-woodwork.jpg   photo-1659930087003-2d64e33181f7
+about-cleaning.jpg   photo-1686178827149-6d55c72d81df
+sample-tutor.jpg     photo-1587323655395-b1c77a12c89a
+sample-cleaning.jpg  photo-1758273238415-01ec03d9ef27
+sample-laptop.jpg    photo-1721332154191-ba5f1534266e

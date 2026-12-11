@@ -1,348 +1,238 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { CalendarDays } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
+import RatingForm from '@/components/RatingForm.vue';
+import Stars from '@/components/Stars.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { dashboard } from '@/routes';
-import type { BreadcrumbItem } from '@/types';
-
-const breadcrumbs: BreadcrumbItem[] = [
-  { title: 'Dashboard', href: dashboard() },
-  { title: 'My Bookings', href: '/my-bookings' },
-];
-
-type BookingStatus = 'confirmed' | 'pending' | 'completed' | 'cancelled';
-type BookingType = 'upcoming' | 'past';
+import { browseGigs } from '@/routes';
+import { complete, respond } from '@/routes/bookings';
+import { show as showGig } from '@/routes/gigs';
 
 type Booking = {
-  id: number;
-  service: string;
-  provider: string;
-  date: string;
-  time: string;
-  price: string;
-  status: BookingStatus;
-  type: BookingType;
-  location: string;
+    id: number;
+    service: string;
+    person: string;
+    date: string;
+    is_past: boolean;
+    message: string | null;
+    price: number;
+    price_type: string;
+    status: 'pending' | 'accepted' | 'declined' | 'completed';
+    gig_id: number | null;
+    can_complete: boolean;
+    review: { rating: number; comment: string | null } | null;
 };
 
-// Mock data – replace with real backend data later
-const bookings = ref<Booking[]>([
-  {
-    id: 1,
-    service: 'Home Repair & Handyman Services',
-    provider: 'Jennifer Adams',
-    date: 'March 26, 2026',
-    time: '10:00 AM',
-    price: '$90',
-    status: 'confirmed',
-    type: 'upcoming',
-    location: 'Downtown, Springfield',
-  },
-  {
-    id: 2,
-    service: 'Home Cleaning & Organization',
-    provider: 'Sarah Johnson',
-    date: 'March 28, 2026',
-    time: '2:30 PM',
-    price: '$120',
-    status: 'pending',
-    type: 'upcoming',
-    location: 'Northside, Springfield',
-  },
-  {
-    id: 3,
-    service: 'Tutoring – Math & Science',
-    provider: 'Alex Martinez',
-    date: 'March 18, 2026',
-    time: '4:00 PM',
-    price: '$60',
-    status: 'completed',
-    type: 'past',
-    location: 'Online',
-  },
-  {
-    id: 4,
-    service: 'Dog Walking & Pet Care',
-    provider: 'Emily Clark',
-    date: 'March 15, 2026',
-    time: '8:30 AM',
-    price: '$35',
-    status: 'cancelled',
-    type: 'past',
-    location: 'Westside, Springfield',
-  },
-]);
+const props = defineProps<{ received: Booking[]; sent: Booking[] }>();
 
-const activeTab = ref<BookingType>('upcoming');
-const searchTerm = ref('');
-
-const filteredBookings = computed(() =>
-  bookings.value.filter((b) => {
-    if (b.type !== activeTab.value) return false;
-
-    if (!searchTerm.value.trim()) return true;
-    const q = searchTerm.value.toLowerCase();
-
-    return (
-      b.service.toLowerCase().includes(q) ||
-      b.provider.toLowerCase().includes(q) ||
-      b.location.toLowerCase().includes(q)
-    );
-  }),
+// Open on the requests sent to you when there are any.
+const tab = ref<'received' | 'sent'>(
+    props.received.length ? 'received' : 'sent',
 );
+const waiting = computed(
+    () => props.received.filter((b) => b.status === 'pending').length,
+);
+const tabs = computed(() => [
+    {
+        value: 'received' as const,
+        label: waiting.value ? `For my gigs (${waiting.value})` : 'For my gigs',
+    },
+    { value: 'sent' as const, label: 'My requests' },
+]);
+const visible = computed(() => props[tab.value]);
 
-const statusBadgeClass = (status: BookingStatus) => {
-  switch (status) {
-    case 'confirmed':
-      return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
-    case 'pending':
-      return 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-    case 'completed':
-      return 'bg-slate-100 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200';
-    case 'cancelled':
-      return 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-400';
-    default:
-      return 'bg-slate-100 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200';
-  }
+const busy = ref<number | null>(null);
+const answer = (booking: Booking, status: 'accepted' | 'declined') => {
+    router.patch(
+        respond(booking.id).url,
+        { status },
+        {
+            preserveScroll: true,
+            onStart: () => (busy.value = booking.id),
+            onFinish: () => (busy.value = null),
+        },
+    );
+};
+
+const markDone = (booking: Booking) => {
+    router.patch(
+        complete(booking.id).url,
+        {},
+        {
+            preserveScroll: true,
+            onStart: () => (busy.value = booking.id),
+            onFinish: () => (busy.value = null),
+        },
+    );
+};
+
+const peso = new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+});
+
+const statusClass = {
+    pending: 'bg-amber-100 text-amber-700',
+    accepted: 'bg-emerald-100 text-emerald-700',
+    declined: 'bg-rose-100 text-rose-700',
+    completed: 'bg-blue-100 text-blue-700',
 };
 </script>
 
 <template>
-  <Head title="My Bookings" />
+    <Head title="Booking requests" />
 
-  <AppLayout :breadcrumbs="breadcrumbs">
-    <div class="flex h-full flex-1 flex-col gap-6 bg-white dark:bg-slate-950 p-4">
-      <!-- Page header -->
-      <section
-        class="rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5 text-white shadow-md"
-      >
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 class="flex items-center gap-2 text-2xl font-bold">
-              <span>📅</span>
-              <span>My Bookings</span>
-            </h1>
-            <p class="mt-1 text-sm text-blue-100">
-              Track your upcoming appointments and review your past services.
-            </p>
-          </div>
-
-          <div
-            class="inline-flex rounded-full bg-blue-500/40 p-1 text-xs font-medium backdrop-blur"
-          >
-            <button
-              type="button"
-              class="rounded-full px-4 py-1.5 transition"
-              :class="
-                activeTab === 'upcoming'
-                  ? 'bg-white text-blue-700 shadow-sm'
-                  : 'text-blue-100 hover:text-white'
-              "
-              @click="activeTab = 'upcoming'"
+    <AppLayout>
+        <div
+            class="mx-auto flex w-full max-w-7xl flex-col gap-6 text-slate-900 dark:text-neutral-100"
+        >
+            <PageHeader
+                title="Booking requests"
+                description="Requests for your gigs, and the ones you sent."
             >
-              Upcoming
-            </button>
-            <button
-              type="button"
-              class="rounded-full px-4 py-1.5 transition"
-              :class="
-                activeTab === 'past'
-                  ? 'bg-white text-blue-700 shadow-sm'
-                  : 'text-blue-100 hover:text-white'
-              "
-              @click="activeTab = 'past'"
+                <div
+                    class="inline-flex rounded-full bg-slate-100 p-1 text-sm font-bold dark:bg-neutral-900"
+                >
+                    <button
+                        v-for="option in tabs"
+                        :key="option.value"
+                        type="button"
+                        class="rounded-full px-5 py-2 transition"
+                        :class="
+                            tab === option.value
+                                ? 'bg-white shadow dark:bg-neutral-700'
+                                : 'text-slate-500 dark:text-neutral-400'
+                        "
+                        :aria-pressed="tab === option.value"
+                        @click="tab = option.value"
+                    >
+                        {{ option.label }}
+                    </button>
+                </div>
+            </PageHeader>
+
+            <ul v-if="visible.length" class="space-y-3">
+                <li
+                    v-for="booking in visible"
+                    :key="booking.id"
+                    class="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-200 p-5 dark:border-neutral-800"
+                >
+                    <div class="min-w-0 flex-1 basis-64">
+                        <Link
+                            v-if="booking.gig_id"
+                            :href="showGig(booking.gig_id)"
+                            class="font-bold hover:text-[#356df1]"
+                        >
+                            {{ booking.service }}
+                        </Link>
+                        <p v-else class="font-bold">{{ booking.service }}</p>
+                        <p class="text-sm text-slate-500 dark:text-neutral-400">
+                            {{ tab === 'received' ? 'From' : 'With' }}
+                            {{ booking.person }} · {{ booking.date }}
+                            <span v-if="booking.is_past">(date passed)</span>
+                        </p>
+                        <p
+                            v-if="booking.message"
+                            class="mt-2 text-sm break-words whitespace-pre-line"
+                        >
+                            {{ booking.message }}
+                        </p>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <span class="font-extrabold">
+                            {{ peso.format(booking.price) }}
+                            <span class="text-xs font-normal">{{
+                                booking.price_type
+                            }}</span>
+                        </span>
+                        <span
+                            class="rounded-full px-3 py-1 text-xs font-bold capitalize"
+                            :class="statusClass[booking.status]"
+                        >
+                            {{ booking.status }}
+                        </span>
+                        <div
+                            v-if="
+                                tab === 'received' &&
+                                booking.status === 'pending'
+                            "
+                            class="flex gap-2"
+                        >
+                            <button
+                                type="button"
+                                class="rounded-md border border-slate-300 px-4 py-2 text-sm font-bold disabled:opacity-50 dark:border-neutral-700"
+                                :disabled="busy === booking.id"
+                                @click="answer(booking, 'declined')"
+                            >
+                                Decline
+                            </button>
+                            <button
+                                type="button"
+                                class="rounded-md bg-[#356df1] px-4 py-2 text-sm font-bold text-white hover:bg-[#2757cc] disabled:opacity-50"
+                                :disabled="busy === booking.id"
+                                @click="answer(booking, 'accepted')"
+                            >
+                                Accept
+                            </button>
+                        </div>
+                        <button
+                            v-if="booking.can_complete"
+                            type="button"
+                            class="rounded-md bg-[#356df1] px-4 py-2 text-sm font-bold text-white hover:bg-[#2757cc] disabled:opacity-50"
+                            :disabled="busy === booking.id"
+                            @click="markDone(booking)"
+                        >
+                            Mark as done
+                        </button>
+                    </div>
+
+                    <div v-if="booking.review" class="w-full border-t pt-4">
+                        <p class="flex items-center gap-2 text-sm font-bold">
+                            {{
+                                tab === 'sent' ? 'Your rating' : 'Their rating'
+                            }}
+                            <Stars :value="booking.review.rating" />
+                        </p>
+                        <p
+                            v-if="booking.review.comment"
+                            class="mt-1 text-sm break-words"
+                        >
+                            {{ booking.review.comment }}
+                        </p>
+                    </div>
+                    <RatingForm
+                        v-else-if="
+                            tab === 'sent' && booking.status === 'completed'
+                        "
+                        :booking-id="booking.id"
+                    />
+                </li>
+            </ul>
+
+            <div
+                v-else
+                class="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 px-6 py-16 text-center dark:border-neutral-700"
             >
-              Past
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Filters -->
-      <section
-        class="rounded-xl bg-white dark:bg-slate-800 px-6 py-4 shadow-sm border border-slate-200 dark:border-slate-700"
-      >
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
-              {{ activeTab === 'upcoming' ? 'Upcoming bookings' : 'Past bookings' }}
-            </h2>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Use search to quickly find a specific booking.
-            </p>
-          </div>
-
-          <div class="flex w-full flex-col gap-2 md:w-auto md:flex-row md:items-center">
-            <div class="relative w-full md:w-64">
-              <span
-                class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"
-              >
-                🔍
-              </span>
-              <input
-                v-model="searchTerm"
-                type="text"
-                placeholder="Search by service, provider, or area"
-                class="w-full rounded-lg border border-slate-200 bg-white px-9 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Booking list -->
-      <section
-        class="rounded-xl bg-white dark:bg-slate-800 px-4 py-4 shadow-sm border border-slate-200 dark:border-slate-700"
-      >
-        <div class="hidden md:block">
-          <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm">
-            <thead class="bg-slate-50 dark:bg-slate-900/40">
-              <tr>
-                <th
-                  scope="col"
-                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
-                >
-                  Service
-                </th>
-                <th
-                  scope="col"
-                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
-                >
-                  Provider
-                </th>
-                <th
-                  scope="col"
-                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
-                >
-                  Date & time
-                </th>
-                <th
-                  scope="col"
-                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
-                >
-                  Location
-                </th>
-                <th
-                  scope="col"
-                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
-                >
-                  Price
-                </th>
-                <th
-                  scope="col"
-                  class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
-                >
-                  Status
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
-              <tr
-                v-for="booking in filteredBookings"
-                :key="booking.id"
-                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition"
-              >
-                <td class="px-4 py-3 align-top">
-                  <p class="font-medium text-slate-900 dark:text-white">
-                    {{ booking.service }}
-                  </p>
-                </td>
-                <td class="px-4 py-3 align-top">
-                  <p class="text-slate-700 dark:text-slate-200">
-                    {{ booking.provider }}
-                  </p>
-                </td>
-                <td class="px-4 py-3 align-top">
-                  <p class="text-slate-700 dark:text-slate-200">
-                    {{ booking.date }}
-                  </p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">
-                    {{ booking.time }}
-                  </p>
-                </td>
-                <td class="px-4 py-3 align-top">
-                  <p class="text-slate-700 dark:text-slate-200">
-                    {{ booking.location }}
-                  </p>
-                </td>
-                <td class="px-4 py-3 align-top">
-                  <p class="font-semibold text-slate-900 dark:text-white">
-                    {{ booking.price }}
-                  </p>
-                </td>
-                <td class="px-4 py-3 align-top">
-                  <span
-                    class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold"
-                    :class="statusBadgeClass(booking.status)"
-                  >
-                    {{ booking.status.charAt(0).toUpperCase() + booking.status.slice(1) }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div
-            v-if="!filteredBookings.length"
-            class="flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-slate-500 dark:text-slate-400"
-          >
-            <span class="text-3xl">🔍</span>
-            <p class="font-medium">No bookings found</p>
-            <p class="text-xs">
-              Try adjusting your filters or clearing the search.
-            </p>
-          </div>
-        </div>
-
-        <!-- Mobile cards -->
-        <div class="space-y-3 md:hidden">
-          <div
-            v-for="booking in filteredBookings"
-            :key="booking.id"
-            class="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-700 dark:bg-slate-900/70"
-          >
-            <div class="flex items-start justify-between gap-3">
-              <div>
-                <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                  {{ booking.service }}
+                <CalendarDays
+                    class="size-12 text-[#356df1]"
+                    aria-hidden="true"
+                />
+                <p class="mt-4 text-lg font-bold">
+                    {{
+                        tab === 'received'
+                            ? 'No requests for your gigs yet'
+                            : "You haven't booked anything yet"
+                    }}
                 </p>
-                <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                  {{ booking.provider }} • {{ booking.location }}
-                </p>
-              </div>
-              <span
-                class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                :class="statusBadgeClass(booking.status)"
-              >
-                {{ booking.status.charAt(0).toUpperCase() + booking.status.slice(1) }}
-              </span>
+                <Link
+                    :href="browseGigs()"
+                    class="mt-6 rounded-md bg-[#356df1] px-6 py-3 text-sm font-bold text-white hover:bg-[#2757cc]"
+                >
+                    Browse gigs
+                </Link>
             </div>
-
-            <div class="mt-3 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
-              <div>
-                <p>{{ booking.date }}</p>
-                <p class="mt-0.5 text-slate-500 dark:text-slate-400">
-                  {{ booking.time }}
-                </p>
-              </div>
-              <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                {{ booking.price }}
-              </p>
-            </div>
-          </div>
-
-          <div
-            v-if="!filteredBookings.length"
-            class="flex flex-col items-center justify-center gap-2 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
-          >
-            <span class="text-3xl">🔍</span>
-            <p class="font-medium">No bookings found</p>
-            <p class="text-xs">
-              Try adjusting your filters or clearing the search.
-            </p>
-          </div>
         </div>
-      </section>
-    </div>
-  </AppLayout>
+    </AppLayout>
 </template>

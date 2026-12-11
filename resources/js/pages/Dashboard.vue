@@ -1,508 +1,282 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import {
+    ArrowRight,
+    CalendarDays,
+    Eye,
+    FilePen,
+    Plus,
+    Search,
+    Star,
+    Store,
+} from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { dashboard } from '@/routes';
+import { browseGigs, bookingList, dashboard, myGigs } from '@/routes';
+import { create as createGig, edit as editGig } from '@/routes/gigs';
+import { drafts } from '@/routes/my-gigs';
 import type { BreadcrumbItem } from '@/types';
 
+type Props = {
+    stats: {
+        activeGigs: number;
+        drafts: number;
+        views: number;
+        reviews: number;
+    };
+    recentGigs: {
+        id: number;
+        title: string;
+        category: string | null;
+        price: string | number;
+        price_type: string;
+        state: 'Active' | 'Paused' | 'Draft' | 'Archived';
+    }[];
+};
+
+const props = defineProps<Props>();
+
 const breadcrumbs: BreadcrumbItem[] = [
-  { title: 'Dashboard', href: dashboard() },
+    { title: 'Dashboard', href: dashboard() },
 ];
 
-type Role = 'seeker' | 'provider';
-const activeRole = ref<Role>('seeker');
+const page = usePage();
+const firstName = computed(() => page.props.auth.user?.name.split(' ')[0]);
 
-// Mock data – replace with real backend data later
-const seekerStats = {
-  activeBookings: 5,
-  pendingRequests: 2,
-  completedServices: 12,
-};
+const view = ref<'seeker' | 'provider'>('seeker');
+const views = [
+    { value: 'seeker', label: 'I need help' },
+    { value: 'provider', label: 'I offer services' },
+] as const;
 
-const providerStats = {
-  totalEarnings: 2847,
-  earningsChange: 12.5,
-  activeGigs: 8,
-  activeGigsChange: 2,
-  completedJobs: 43,
-  completedJobsChange: 8,
-  avgRating: 4.9,
-  ratingChange: 0.2,
-};
+const statCards = computed(() => [
+    { label: 'Active gigs', value: props.stats.activeGigs, icon: Store },
+    { label: 'Drafts', value: props.stats.drafts, icon: FilePen },
+    { label: 'Gig views', value: props.stats.views, icon: Eye },
+    { label: 'Reviews', value: props.stats.reviews, icon: Star },
+]);
 
-const setRole = (role: Role) => {
-  activeRole.value = role;
+// Names mirror database/seeders/GigsCategories.php
+const popular = [
+    'Home Services',
+    'Tutoring & Education',
+    'Errand & Delivery',
+    'Cleaning Services',
+    'Tech & IT Services',
+    'Beauty & Personal Care',
+];
+
+const peso = new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+});
+
+const stateClass = {
+    Active: 'bg-emerald-100 text-emerald-700',
+    Paused: 'bg-amber-100 text-amber-700',
+    Draft: 'bg-slate-100 text-slate-700',
+    Archived: 'bg-slate-100 text-slate-500',
 };
 </script>
 
 <template>
-  <Head title="Dashboard" />
+    <Head title="Dashboard" />
 
-  <AppLayout :breadcrumbs="breadcrumbs">
-    <!-- Put the role toggle into the layout header only on this page -->
-    <template #header-right>
-      <div
-        class="inline-flex rounded-full bg-slate-100 p-1 text-sm font-medium"
-      >
-        <button
-          type="button"
-          class="rounded-full px-4 py-1.5 transition"
-          :class="
-            activeRole === 'seeker'
-              ? 'bg-blue-600 text-white shadow'
-              : 'text-slate-600 hover:text-slate-900'
-          "
-          @click="setRole('seeker')"
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <div
+            class="mx-auto flex w-full max-w-7xl flex-col gap-6 text-slate-900 dark:text-neutral-100"
         >
-          Seeker
-        </button>
-        <button
-          type="button"
-          class="rounded-full px-4 py-1.5 transition"
-          :class="
-            activeRole === 'provider'
-              ? 'bg-blue-600 text-white shadow'
-              : 'text-slate-600 hover:text-slate-900'
-          "
-          @click="setRole('provider')"
-        >
-          Provider
-        </button>
-      </div>
-    </template>
-
-    <!-- Page content (what you already have) -->
-    <div class="flex h-full flex-1 flex-col gap-6 bg-white dark:bg-slate-950 p-4">
-      <!-- Seeker dashboard -->
-      <main
-        v-if="activeRole === 'seeker'"
-        class="flex flex-col gap-6"
-      >
-        <!-- Header + primary stats -->
-        <section
-          class="flex h-full flex-1 flex-col gap-6 bg-white dark:bg-slate-950 px-6"
-        >
-          <div class="flex flex-col gap-1">
-            <h1 class="pt-4 flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-              <span>🔍</span>
-              <span>Seeker Dashboard</span>
-            </h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-              Find and book local services in your area
-            </p>
-          </div>
-
-          <div class="mt-3 grid gap-4 md:grid-cols-3">
-            <!-- Active Bookings -->
-            <div
-              class="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-5 py-4"
+            <section
+                class="relative overflow-hidden rounded-2xl bg-neutral-900 text-white"
             >
-              <div>
-                <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                  Active Bookings
-                </h3>
-                <p class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
-                  {{ seekerStats.activeBookings }}
-                </p>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Upcoming appointments
-                </p>
-              </div>
-              <div
-                class="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-100 text-xl"
-              >
-                📅
-              </div>
-            </div>
-
-            <!-- Pending Requests -->
-            <div
-              class="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-5 py-4"
-            >
-              <div>
-                <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                  Pending Requests
-                </h3>
-                <p class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
-                  {{ seekerStats.pendingRequests }}
-                </p>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Awaiting confirmation
-                </p>
-              </div>
-              <div
-                class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-xl"
-              >
-                ⏰
-              </div>
-            </div>
-
-            <!-- Completed Services -->
-            <div
-              class="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-5 py-4"
-            >
-              <div>
-                <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-300">
-                  Completed Services
-                </h3>
-                <p class="mt-2 text-3xl font-semibold text-slate-900 dark:text-white">
-                  {{ seekerStats.completedServices }}
-                </p>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Services received
-                </p>
-              </div>
-              <div
-                class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-xl"
-              >
-                ✅
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Quick actions + quality services -->
-        <section class="mx-6 grid gap-4 lg:grid-cols-3">
-          <div
-            class="lg:col-span-2 rounded-xl bg-white dark:bg-slate-800 px-6 py-5 shadow-sm border border-slate-200 dark:border-slate-700"
-          >
-            <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
-              <span>⚡</span>
-              <span>Quick Actions</span>
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Get started quickly
-            </p>
-
-            <div class="mt-4 grid gap-4 md:grid-cols-2">
-              <button
-                type="button"
-                class="flex items-center justify-between rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-4 text-left text-white shadow-md hover:from-blue-700 hover:to-blue-800"
-              >
-                <div>
-                  <p class="text-xs font-medium uppercase tracking-wide">
-                    Find Services
-                  </p>
-                  <p class="mt-1 text-sm text-blue-100">
-                    Browse trusted providers near you
-                  </p>
-                </div>
-                <div class="text-3xl">🔍</div>
-              </button>
-
-              <button
-                type="button"
-                class="flex items-center justify-between rounded-xl border border-slate-200 bg-white dark:bg-slate-800 dark:border-slate-700 px-6 py-4 text-left hover:bg-slate-50 dark:hover:bg-slate-700"
-              >
-                <div>
-                  <p class="text-xs font-medium uppercase tracking-wide text-slate-700 dark:text-slate-300">
-                    View My Bookings
-                  </p>
-                  <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                    Manage your upcoming appointments
-                  </p>
-                </div>
-                <div class="text-3xl">📅</div>
-              </button>
-            </div>
-          </div>
-
-          <div
-            class="rounded-xl bg-blue-50 dark:bg-blue-900/20 px-6 py-5 shadow-sm border border-blue-100 dark:border-blue-800"
-          >
-            <h3 class="text-sm font-semibold text-slate-800 dark:text-white">
-              Quality Services
-            </h3>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              All service providers are verified and rated by the community.
-            </p>
-          </div>
-        </section>
-
-        <!-- Recent activity + recommended -->
-        <section class="mx-6 grid gap-4 lg:grid-cols-3">
-          <div class="rounded-xl bg-white dark:bg-slate-800 px-6 py-5 shadow-sm lg:col-span-2 border border-slate-200 dark:border-slate-700">
-            <h2 class="flex items-center gap-2 text-sm font-semibold text-slate-800 dark:text-white">
-              <span>🕒</span>
-              <span>Recent Activity</span>
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Your latest updates
-            </p>
-
-            <ul class="mt-4 space-y-3 text-sm">
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 text-lg">📅</span>
-                <div>
-                  <p class="font-medium text-slate-800 dark:text-white">
-                    New booking confirmed with Jennifer Adams
-                  </p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">2 hours ago</p>
-                </div>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 text-lg">⭐</span>
-                <div>
-                  <p class="font-medium text-slate-800 dark:text-white">
-                    You left a 5-star review for Home Repair Service
-                  </p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">5 hours ago</p>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          <div class="rounded-xl bg-white dark:bg-slate-800 px-6 py-5 shadow-sm border border-slate-200 dark:border-slate-700">
-            <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
-              Recommended Services
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Based on your recent activity
-            </p>
-
-            <ul class="mt-4 space-y-3 text-sm">
-              <li>
-                <p class="font-medium text-slate-800 dark:text-white">
-                  Home Cleaning &amp; Organization
-                </p>
-                <p class="text-xs text-slate-500 dark:text-slate-400">4.9 • 120 reviews</p>
-              </li>
-              <li>
-                <p class="font-medium text-slate-800 dark:text-white">
-                  Tutoring – Math &amp; Science
-                </p>
-                <p class="text-xs text-slate-500 dark:text-slate-400">4.8 • 85 reviews</p>
-              </li>
-            </ul>
-          </div>
-        </section>
-      </main>
-
-      <!-- Provider dashboard -->
-      <main
-        v-else
-        class="flex flex-col gap-6"
-      >
-        <!-- Header + KPIs -->
-        <section
-          class="rounded-xl bg-white dark:bg-slate-800 px-6 py-5 shadow-sm border border-slate-200 dark:border-slate-700"
-        >
-          <div class="flex flex-col gap-1">
-            <h1 class="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white">
-              <span>🧰</span>
-              <span>Provider Dashboard</span>
-            </h1>
-            <p class="text-sm text-slate-500 dark:text-slate-400">
-              Track your gigs, earnings, and performance
-            </p>
-          </div>
-
-          <div class="mt-6 grid gap-4 md:grid-cols-4">
-            <!-- Total Earnings -->
-            <div
-              class="rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-5 py-4"
-            >
-              <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
-                Total Earnings
-              </p>
-              <p class="mt-3 text-3xl font-semibold text-slate-900 dark:text-white">
-                ${{ providerStats.totalEarnings.toLocaleString() }}
-              </p>
-              <p class="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                +{{ providerStats.earningsChange }}% This month
-              </p>
-            </div>
-
-            <!-- Active Gigs -->
-            <div
-              class="rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-5 py-4"
-            >
-              <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
-                Active Gigs
-              </p>
-              <p class="mt-3 text-3xl font-semibold text-slate-900 dark:text-white">
-                {{ providerStats.activeGigs }}
-              </p>
-              <p class="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                +{{ providerStats.activeGigsChange }} Currently listed
-              </p>
-            </div>
-
-            <!-- Completed Jobs -->
-            <div
-              class="rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-5 py-4"
-            >
-              <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
-                Completed Jobs
-              </p>
-              <p class="mt-3 text-3xl font-semibold text-slate-900 dark:text-white">
-                {{ providerStats.completedJobs }}
-              </p>
-              <p class="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                +{{ providerStats.completedJobsChange }} This month
-              </p>
-            </div>
-
-            <!-- Avg. Rating -->
-            <div
-              class="rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-5 py-4"
-            >
-              <p class="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
-                Avg. Rating
-              </p>
-              <p class="mt-3 text-3xl font-semibold text-slate-900 dark:text-white">
-                {{ providerStats.avgRating }}
-              </p>
-              <p class="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                +{{ providerStats.ratingChange }} From 127 reviews
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Bookings preview + recent activity -->
-        <section class="mx-6 grid gap-4 lg:grid-cols-3">
-          <!-- Bookings -->
-          <div class="rounded-xl bg-white dark:bg-slate-800 px-6 py-5 shadow-sm lg:col-span-2 border border-slate-200 dark:border-slate-700">
-            <div class="flex items-center justify-between">
-              <div>
-                <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
-                  Bookings
-                </h2>
-                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  Manage your upcoming appointments
-                </p>
-              </div>
-              <div
-                class="inline-flex rounded-full bg-slate-100 dark:bg-slate-700 p-1 text-xs font-medium"
-              >
-                <button
-                  type="button"
-                  class="rounded-full px-3 py-1.5 bg-white dark:bg-slate-600 shadow-sm text-slate-900 dark:text-white"
+                <img
+                    src="/images/hero.jpg"
+                    alt=""
+                    class="absolute inset-0 size-full object-cover opacity-40"
+                />
+                <div
+                    class="relative flex flex-col items-start justify-between gap-6 p-6 sm:p-10 md:flex-row md:items-end"
                 >
-                  Confirmed
-                </button>
-                <button
-                  type="button"
-                  class="rounded-full px-3 py-1.5 text-slate-500 dark:text-slate-400"
+                    <div>
+                        <h1
+                            class="text-3xl font-extrabold tracking-tight sm:text-4xl"
+                        >
+                            Hi, {{ firstName }}
+                        </h1>
+                        <p class="mt-2 text-slate-200">
+                            What would you like to do today?
+                        </p>
+                    </div>
+                    <div
+                        class="inline-flex rounded-full bg-white/15 p-1 text-sm font-bold backdrop-blur"
+                    >
+                        <button
+                            v-for="option in views"
+                            :key="option.value"
+                            type="button"
+                            class="rounded-full px-4 py-2 transition"
+                            :class="
+                                view === option.value
+                                    ? 'bg-white text-slate-900'
+                                    : 'text-white hover:bg-white/10'
+                            "
+                            :aria-pressed="view === option.value"
+                            @click="view = option.value"
+                        >
+                            {{ option.label }}
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <template v-if="view === 'seeker'">
+                <section class="grid gap-4 md:grid-cols-2">
+                    <Link
+                        :href="browseGigs()"
+                        class="group rounded-2xl border border-slate-200 p-6 transition hover:shadow-lg dark:border-neutral-800"
+                    >
+                        <Search
+                            class="size-8 text-[#356df1]"
+                            aria-hidden="true"
+                        />
+                        <h2
+                            class="mt-4 flex items-center gap-2 text-xl font-bold"
+                        >
+                            Find a service
+                            <ArrowRight
+                                class="size-5 transition group-hover:translate-x-1"
+                                aria-hidden="true"
+                            />
+                        </h2>
+                        <p class="mt-1 text-slate-500 dark:text-neutral-400">
+                            Browse gigs offered near you.
+                        </p>
+                    </Link>
+                    <Link
+                        :href="bookingList()"
+                        class="group rounded-2xl border border-slate-200 p-6 transition hover:shadow-lg dark:border-neutral-800"
+                    >
+                        <CalendarDays
+                            class="size-8 text-[#356df1]"
+                            aria-hidden="true"
+                        />
+                        <h2
+                            class="mt-4 flex items-center gap-2 text-xl font-bold"
+                        >
+                            Booking requests
+                            <ArrowRight
+                                class="size-5 transition group-hover:translate-x-1"
+                                aria-hidden="true"
+                            />
+                        </h2>
+                        <p class="mt-1 text-slate-500 dark:text-neutral-400">
+                            See requests you sent and received.
+                        </p>
+                    </Link>
+                </section>
+
+                <section
+                    class="rounded-2xl border border-slate-200 p-6 dark:border-neutral-800"
                 >
-                  Pending
-                </button>
-              </div>
-            </div>
+                    <h2 class="text-lg font-bold">Popular categories</h2>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <Link
+                            v-for="category in popular"
+                            :key="category"
+                            :href="browseGigs({ query: { category } })"
+                            class="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold hover:border-[#356df1] hover:text-[#356df1] dark:border-neutral-800"
+                        >
+                            {{ category }}
+                        </Link>
+                    </div>
+                </section>
+            </template>
 
-            <div
-              class="mt-4 rounded-xl border border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/50 px-4 py-3"
-            >
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div
-                    class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-300 dark:bg-slate-600"
-                  >
-                    🙂
-                  </div>
-                  <div>
-                    <p class="text-sm font-semibold text-slate-900 dark:text-white">
-                      Home Repair &amp; Handyman Services
+            <template v-else>
+                <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <li
+                        v-for="stat in statCards"
+                        :key="stat.label"
+                        class="rounded-2xl border border-slate-200 p-5 dark:border-neutral-800"
+                    >
+                        <component
+                            :is="stat.icon"
+                            class="size-6 text-[#356df1]"
+                            aria-hidden="true"
+                        />
+                        <p class="mt-3 text-3xl font-extrabold">
+                            {{ stat.value }}
+                        </p>
+                        <p
+                            class="text-sm font-semibold text-slate-500 dark:text-neutral-400"
+                        >
+                            {{ stat.label }}
+                        </p>
+                    </li>
+                </ul>
+
+                <section
+                    class="rounded-2xl border border-slate-200 p-6 dark:border-neutral-800"
+                >
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-3"
+                    >
+                        <h2 class="text-lg font-bold">Your latest gigs</h2>
+                        <Link
+                            :href="createGig()"
+                            class="flex items-center gap-2 rounded-md bg-[#356df1] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#2757cc]"
+                        >
+                            <Plus class="size-4" aria-hidden="true" />
+                            Add a gig
+                        </Link>
+                    </div>
+
+                    <p
+                        v-if="recentGigs.length === 0"
+                        class="py-10 text-center text-slate-500 dark:text-neutral-400"
+                    >
+                        You have no gigs yet. Add your first one so neighbors
+                        can find you.
                     </p>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">
-                      Client: Jennifer Adams
-                    </p>
-                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                      March 26, 2026 • 10:00 AM
-                    </p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <p class="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                    $90
-                  </p>
-                  <span
-                    class="mt-1 inline-flex items-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400"
-                  >
-                    Confirmed
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+                    <ul
+                        v-else
+                        class="mt-4 divide-y divide-slate-200 dark:divide-neutral-800"
+                    >
+                        <li v-for="gig in recentGigs" :key="gig.id">
+                            <Link
+                                :href="editGig(gig.id)"
+                                class="flex items-center justify-between gap-4 py-4 hover:text-[#356df1]"
+                            >
+                                <span class="min-w-0">
+                                    <span class="block truncate font-bold">{{
+                                        gig.title
+                                    }}</span>
+                                    <span
+                                        class="block text-sm text-slate-500 dark:text-neutral-400"
+                                    >
+                                        {{ gig.category }} ·
+                                        {{ peso.format(Number(gig.price)) }}
+                                        {{ gig.price_type }}
+                                    </span>
+                                </span>
+                                <span
+                                    class="shrink-0 rounded-full px-3 py-1 text-xs font-bold"
+                                    :class="stateClass[gig.state]"
+                                >
+                                    {{ gig.state }}
+                                </span>
+                            </Link>
+                        </li>
+                    </ul>
 
-          <!-- Recent Activity -->
-          <div class="rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-5">
-            <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
-              Recent Activity
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Your latest updates
-            </p>
-
-            <ul class="mt-4 space-y-3 text-sm">
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 text-lg">📅</span>
-                <div>
-                  <p class="font-medium text-slate-800 dark:text-slate-200">
-                    New booking request from Jennifer Adams
-                  </p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">2 hours ago</p>
-                </div>
-              </li>
-              <li class="flex items-start gap-3">
-                <span class="mt-0.5 text-lg">⭐</span>
-                <div>
-                  <p class="font-medium text-slate-800 dark:text-slate-200">
-                    Sarah Johnson left a 5-star review
-                  </p>
-                  <p class="text-xs text-slate-500 dark:text-slate-400">5 hours ago</p>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        <!-- Performance summary + quick actions -->
-        <section class="mx-6 grid gap-4 lg:grid-cols-3">
-          <div class="rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-5">
-            <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
-              Performance Summary
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Overview for the current month
-            </p>
-
-            <ul class="mt-4 space-y-2 text-sm text-slate-700 dark:text-slate-300">
-              <li>• 43 jobs completed (+8 vs last month)</li>
-              <li>• 4.9 average rating from 127 reviews</li>
-              <li>• $2,847 total earnings (+12.5% this month)</li>
-            </ul>
-          </div>
-
-          <div class="rounded-xl border border-slate-100 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-5">
-            <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
-              Quick Actions
-            </h2>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Manage your services
-            </p>
-
-            <div class="mt-4 space-y-3">
-              <button
-                type="button"
-                class="flex w-full items-center justify-between rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 px-5 py-3 text-sm font-medium text-white shadow-md hover:from-blue-700 hover:to-blue-800"
-              >
-                <span>Add Service</span>
-                <span class="text-lg">➕</span>
-              </button>
-              <button
-                type="button"
-                class="flex w-full items-center justify-between rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 px-5 py-3 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-600"
-              >
-                <span>View Booking Requests</span>
-                <span class="text-lg">📥</span>
-              </button>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </AppLayout>
+                    <div
+                        class="mt-4 flex gap-6 text-sm font-bold text-[#356df1]"
+                    >
+                        <Link :href="myGigs()">All my gigs</Link>
+                        <Link :href="drafts()">Drafts</Link>
+                    </div>
+                </section>
+            </template>
+        </div>
+    </AppLayout>
 </template>
