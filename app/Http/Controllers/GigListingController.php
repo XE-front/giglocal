@@ -7,6 +7,8 @@ use App\Models\Gig;
 use App\Models\GigsCategory;
 use App\Models\Barangay;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class GigListingController extends Controller
@@ -82,6 +84,8 @@ class GigListingController extends Controller
 
     public function edit(Gig $gig)
     {
+        Gate::authorize('update', $gig);
+
         $categories = GigsCategory::all(['id', 'name']);
         $barangays = Barangay::select('id', 'barangay_name as name')->get();
 
@@ -100,12 +104,15 @@ class GigListingController extends Controller
                 'availability'=> optional($gig->availability)->toDateString(),
                 'post_status' => $gig->post_status,
                 'status'      => $gig->status,
+                'image_url'   => $gig->image ? asset('storage/' . $gig->image) : null,
             ],
             'isDraftEdit' => $gig->post_status === 'draft',
         ]);
     }
     public function update(Request $request, Gig $gig)
     {
+        Gate::authorize('update', $gig);
+
         // dd($request->all());
         $validated = $request->validate([
             'title' => 'required|string|max:255',
@@ -117,6 +124,7 @@ class GigListingController extends Controller
             'price_type' => 'required|in:per hour,per day,per project',
             'availability' => 'nullable|date',
             'post_status' => 'required|in:posted,archived,draft',
+            'status' => 'sometimes|in:active,inactive',
             'image' => 'nullable|image|max:2048',
         ]);
 
@@ -125,22 +133,30 @@ class GigListingController extends Controller
             $validated['image'] = $request->file('image')->store('gigs', 'public');
         }
 
+        $oldImage = $gig->image;
+
         $gig->update($validated);
+
+        if ($oldImage && $oldImage !== $gig->image) {
+            Storage::disk('public')->delete($oldImage);
+        }
 
         return redirect()->route('my-gigs')->with('success', 'Gig updated successfully!');
     }
 
     public function updateDraft(Request $request, Gig $gig)
     {
-        // You can relax these rules if you want partial drafts
+        Gate::authorize('update', $gig);
+
+        // Same required fields as saveDraft(): these columns cannot be empty.
         $validated = $request->validate([
-            'title' => 'nullable|string|max:255',
-            'category_id' => 'nullable|exists:gigs_categories,id',
-            'description' => 'nullable|string',
+            'title' => 'required|string|max:255',
+            'category_id' => 'required|exists:gigs_categories,id',
+            'description' => 'required|string',
             'street' => 'nullable|string|max:255',
             'barangay' => 'nullable|string|max:255',
-            'price' => 'nullable|numeric|min:0',
-            'price_type' => 'nullable|in:per hour,per day,per project',
+            'price' => 'required|numeric|min:0',
+            'price_type' => 'required|in:per hour,per day,per project',
             'availability' => 'nullable|date',
             'image' => 'nullable|image|max:2048',
         ]);
@@ -152,9 +168,38 @@ class GigListingController extends Controller
         // Keep it as a draft
         $validated['post_status'] = 'draft';
 
+        $oldImage = $gig->image;
+
         $gig->update($validated);
 
+        if ($oldImage && $oldImage !== $gig->image) {
+            Storage::disk('public')->delete($oldImage);
+        }
+
         return redirect()->route('my-gigs.drafts')->with('success', 'Draft gig updated successfully!');
+    }
+
+    public function toggleStatus(Gig $gig)
+    {
+        Gate::authorize('update', $gig);
+
+        $active = $gig->status !== 'active';
+        $gig->update(['status' => $active ? 'active' : 'inactive']);
+
+        return back()->with('success', $active ? 'Gig activated.' : 'Gig paused.');
+    }
+
+    public function destroy(Gig $gig)
+    {
+        Gate::authorize('delete', $gig);
+
+        $gig->delete();
+
+        if ($gig->image) {
+            Storage::disk('public')->delete($gig->image);
+        }
+
+        return back()->with('success', 'Gig deleted.');
     }
 
     public function index()
@@ -174,7 +219,9 @@ class GigListingController extends Controller
                     'price' => $gig->price,
                     'price_type' => $gig->price_type,
                     'availability' => $gig->availability ? $gig->availability->toDateString() : null,
-                    'status' => $gig->status,
+                    'status' => $gig->status === 'active' ? 'active' : 'paused',
+                    'created_at' => $gig->created_at->toFormattedDateString(),
+                    'archived' => $gig->post_status === 'archived',
                     'image_url' => $gig->image ? asset('storage/' . $gig->image) : null,
                 ];
             });

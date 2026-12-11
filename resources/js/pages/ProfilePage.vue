@@ -94,7 +94,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
     >
       <!-- PROFILE HEADER CARD -->
       <Card
-        class="border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
+        class="border border-slate-200 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
       >
         <CardContent
           class="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between"
@@ -109,7 +109,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                   :alt="user.name"
                 />
                 <AvatarFallback
-                  class="rounded-full bg-slate-200 text-lg font-semibold text-slate-800 dark:bg-slate-700 dark:text-white"
+                  class="rounded-full bg-slate-200 text-lg font-semibold text-slate-800 dark:bg-neutral-700 dark:text-white"
                 >
                   {{ getInitials(user.name) }}
                 </AvatarFallback>
@@ -135,7 +135,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
               </div>
 
               <div
-                class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400"
+                class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-neutral-400"
               >
                 <span class="inline-flex items-center gap-1">
                   <MapPin class="h-3.5 w-3.5" />
@@ -148,23 +148,23 @@ const breadcrumbItems: BreadcrumbItem[] = [
               </div>
 
               <div
-                class="flex flex-wrap items-center gap-3 text-sm text-slate-700 dark:text-slate-200"
+                class="flex flex-wrap items-center gap-3 text-sm text-slate-700 dark:text-neutral-200"
               >
                 <span class="inline-flex items-center gap-1">
                   <Star
                     class="h-4 w-4 fill-yellow-400 text-yellow-400"
                   />
                   <span class="font-semibold">{{ rating }}</span>
-                  <span class="text-xs text-slate-500 dark:text-slate-400">
+                  <span class="text-xs text-slate-500 dark:text-neutral-400">
                     ({{ reviewsCount }} reviews)
                   </span>
                 </span>
 
                 <span
-                  class="h-1 w-1 rounded-full bg-slate-300 dark:bg-slate-600"
+                  class="h-1 w-1 rounded-full bg-slate-300 dark:bg-neutral-600"
                 ></span>
 
-                <span class="text-xs text-slate-500 dark:text-slate-400">
+                <span class="text-xs text-slate-500 dark:text-neutral-400">
                   {{ gigsCompleted }} gigs completed
                 </span>
               </div>
@@ -183,7 +183,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
 
       <!-- TABS -->
       <div
-        class="rounded-full bg-slate-100 p-1 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+        class="rounded-full bg-slate-100 p-1 text-sm font-medium text-slate-600 dark:bg-neutral-800 dark:text-neutral-300"
       >
         <div class="grid grid-cols-3 gap-1">
           <button
@@ -191,8 +191,8 @@ const breadcrumbItems: BreadcrumbItem[] = [
             class="rounded-full px-4 py-2 transition"
             :class="
               activeTab === 'personal'
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                : 'text-slate-500 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white'
             "
             @click="activeTab = 'personal'"
           >
@@ -203,8 +203,8 @@ const breadcrumbItems: BreadcrumbItem[] = [
             class="rounded-full px-4 py-2 transition"
             :class="
               activeTab === 'settings'
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                : 'text-slate-500 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white'
             "
             @click="activeTab = 'settings'"
           >
@@ -215,8 +215,8 @@ const breadcrumbItems: BreadcrumbItem[] = [
             class="rounded-full px-4 py-2 transition"
             :class="
               activeTab === 'security'
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
-                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-neutral-900 dark:text-white'
+                : 'text-slate-500 hover:text-slate-900 dark:text-neutral-400 dark:hover:text-white'
             "
             @click="activeTab = 'security'"
           >
@@ -227,7 +227,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
 
       <!-- TAB CONTENT -->
       <Card
-        class="border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900"
+        class="border border-slate-200 bg-white shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
       >
         <CardHeader class="pb-3">
           <CardTitle class="text-base font-semibold text-slate-900 dark:text-white">
@@ -237,19 +237,19 @@ const breadcrumbItems: BreadcrumbItem[] = [
           </CardTitle>
           <p
             v-if="activeTab === 'personal'"
-            class="text-sm text-slate-500 dark:text-slate-400"
+            class="text-sm text-slate-500 dark:text-neutral-400"
           >
             Update your personal details and how they appear to others.
           </p>
           <p
             v-else-if="activeTab === 'settings'"
-            class="text-sm text-slate-500 dark:text-slate-400"
+            class="text-sm text-slate-500 dark:text-neutral-400"
           >
             Manage notifications and payment methods.
           </p>
           <p
             v-else
-            class="text-sm text-slate-500 dark:text-slate-400"
+            class="text-sm text-slate-500 dark:text-neutral-400"
           >
             Keep your account secure with password and two-factor
             settings.
@@ -267,72 +267,72 @@ const breadcrumbItems: BreadcrumbItem[] = [
             >
               <div class="space-y-1.5">
                 <label
-                  class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                  class="text-xs font-medium text-slate-500 dark:text-neutral-400"
                 >
                   First Name
                 </label>
                 <input
                   :value="firstName"
                   disabled
-                  class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
                 />
               </div>
               <div class="space-y-1.5">
                 <label
-                  class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                  class="text-xs font-medium text-slate-500 dark:text-neutral-400"
                 >
                   Last Name
                 </label>
                 <input
                   :value="lastName"
                   disabled
-                  class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
                 />
               </div>
             </div>
 
             <div class="space-y-1.5">
               <label
-                class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                class="text-xs font-medium text-slate-500 dark:text-neutral-400"
               >
                 Email
               </label>
               <input
                 :value="user.email"
                 disabled
-                class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
               />
             </div>
 
             <div class="space-y-1.5">
               <label
-                class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                class="text-xs font-medium text-slate-500 dark:text-neutral-400"
               >
                 Phone Number
               </label>
               <input
                 :value="phoneDisplay"
                 disabled
-                class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
               />
             </div>
 
             <div class="space-y-1.5">
               <label
-                class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                class="text-xs font-medium text-slate-500 dark:text-neutral-400"
               >
                 Location
               </label>
               <input
                 :value="locationDisplay"
                 disabled
-                class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                class="block w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
               />
             </div>
 
             <div class="space-y-1.5">
               <label
-                class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                class="text-xs font-medium text-slate-500 dark:text-neutral-400"
               >
                 Bio
               </label>
@@ -340,29 +340,29 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 :value="bioDisplay"
                 disabled
                 rows="3"
-                class="block w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                class="block w-full resize-none rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-white"
               />
             </div>
 
             <div class="space-y-2">
               <p
-                class="text-xs font-medium text-slate-500 dark:text-slate-400"
+                class="text-xs font-medium text-slate-500 dark:text-neutral-400"
               >
                 Skills
               </p>
               <div class="flex flex-wrap gap-2">
                 <span
-                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-neutral-800 dark:text-neutral-200"
                 >
                   Graphic Design
                 </span>
                 <span
-                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-neutral-800 dark:text-neutral-200"
                 >
                   Organization
                 </span>
                 <span
-                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-neutral-800 dark:text-neutral-200"
                 >
                   Event Planning
                 </span>
@@ -384,23 +384,23 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 Notifications
               </h3>
               <p
-                class="text-xs text-slate-500 dark:text-slate-400"
+                class="text-xs text-slate-500 dark:text-neutral-400"
               >
                 Manage how you receive notifications and updates.
               </p>
 
-              <div class="divide-y divide-slate-200 text-sm dark:divide-slate-800">
+              <div class="divide-y divide-slate-200 text-sm dark:divide-neutral-800">
                 <div
                   class="flex items-center justify-between py-3"
                 >
                   <div>
                     <p
-                      class="font-medium text-slate-800 dark:text-slate-100"
+                      class="font-medium text-slate-800 dark:text-neutral-100"
                     >
                       Email Notifications
                     </p>
                     <p
-                      class="text-xs text-slate-500 dark:text-slate-400"
+                      class="text-xs text-slate-500 dark:text-neutral-400"
                     >
                       Receive email updates about your bookings and
                       messages.
@@ -413,7 +413,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                       'relative inline-flex h-6 w-11 items-center rounded-full border transition-colors',
                       emailNotifications
                         ? 'bg-blue-600 border-blue-600'
-                        : 'bg-slate-200 border-slate-300 dark:bg-slate-700 dark:border-slate-600',
+                        : 'bg-slate-200 border-slate-300 dark:bg-neutral-700 dark:border-neutral-600',
                     ]"
                   >
                     <span
@@ -430,12 +430,12 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 >
                   <div>
                     <p
-                      class="font-medium text-slate-800 dark:text-slate-100"
+                      class="font-medium text-slate-800 dark:text-neutral-100"
                     >
                       Push Notifications
                     </p>
                     <p
-                      class="text-xs text-slate-500 dark:text-slate-400"
+                      class="text-xs text-slate-500 dark:text-neutral-400"
                     >
                       Get push notifications for important updates.
                     </p>
@@ -447,7 +447,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                       'relative inline-flex h-6 w-11 items-center rounded-full border transition-colors',
                       pushNotifications
                         ? 'bg-blue-600 border-blue-600'
-                        : 'bg-slate-200 border-slate-300 dark:bg-slate-700 dark:border-slate-600',
+                        : 'bg-slate-200 border-slate-300 dark:bg-neutral-700 dark:border-neutral-600',
                     ]"
                   >
                     <span
@@ -464,12 +464,12 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 >
                   <div>
                     <p
-                      class="font-medium text-slate-800 dark:text-slate-100"
+                      class="font-medium text-slate-800 dark:text-neutral-100"
                     >
                       Marketing Emails
                     </p>
                     <p
-                      class="text-xs text-slate-500 dark:text-slate-400"
+                      class="text-xs text-slate-500 dark:text-neutral-400"
                     >
                       Receive news, tips, and special offers.
                     </p>
@@ -481,7 +481,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                       'relative inline-flex h-6 w-11 items-center rounded-full border transition-colors',
                       marketingEmails
                         ? 'bg-blue-600 border-blue-600'
-                        : 'bg-slate-200 border-slate-300 dark:bg-slate-700 dark:border-slate-600',
+                        : 'bg-slate-200 border-slate-300 dark:bg-neutral-700 dark:border-neutral-600',
                     ]"
                   >
                     <span
@@ -504,20 +504,20 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 Payment Methods
               </h3>
               <p
-                class="text-xs text-slate-500 dark:text-slate-400"
+                class="text-xs text-slate-500 dark:text-neutral-400"
               >
                 Manage your payment and payout methods.
               </p>
 
               <div
-                class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-700 dark:bg-slate-800/60"
+                class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-neutral-700 dark:bg-neutral-800/60"
               >
                 <div
-                  class="flex items-center justify-between gap-4 rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900"
+                  class="flex items-center justify-between gap-4 rounded-lg bg-white p-3 shadow-sm dark:bg-neutral-900"
                 >
                   <div class="flex items-center gap-3">
                     <div
-                      class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                      class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-neutral-800 dark:text-neutral-200"
                     >
                       <CreditCard class="h-4 w-4" />
                     </div>
@@ -528,7 +528,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                         •••• •••• •••• 4242
                       </p>
                       <p
-                        class="text-xs text-slate-500 dark:text-slate-400"
+                        class="text-xs text-slate-500 dark:text-neutral-400"
                       >
                         Expires 12/26
                       </p>
@@ -537,7 +537,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
 
                   <Badge
                     variant="outline"
-                    class="text-xs text-slate-700 dark:text-slate-200"
+                    class="text-xs text-slate-700 dark:text-neutral-200"
                   >
                     Primary
                   </Badge>
@@ -567,7 +567,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                 Account Security
               </h3>
               <p
-                class="text-xs text-slate-500 dark:text-slate-400"
+                class="text-xs text-slate-500 dark:text-neutral-400"
               >
                 Use a strong password and enable two-factor authentication
                 to keep your account secure.
@@ -575,7 +575,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
             </div>
 
             <div
-              class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-slate-700 dark:bg-slate-800/60"
+              class="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm dark:border-neutral-700 dark:bg-neutral-800/60"
             >
               <div class="flex items-center justify-between gap-4">
                 <div>
@@ -585,7 +585,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                     Password
                   </p>
                   <p
-                    class="text-xs text-slate-500 dark:text-slate-400"
+                    class="text-xs text-slate-500 dark:text-neutral-400"
                   >
                     Choose a long, random password you don’t reuse
                     elsewhere.
@@ -603,7 +603,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
               </div>
 
               <div
-                class="h-px w-full bg-slate-200 dark:bg-slate-700"
+                class="h-px w-full bg-slate-200 dark:bg-neutral-700"
               ></div>
 
               <div class="flex items-center justify-between gap-4">
@@ -614,7 +614,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
                     Two-factor authentication
                   </p>
                   <p
-                    class="text-xs text-slate-500 dark:text-slate-400"
+                    class="text-xs text-slate-500 dark:text-neutral-400"
                   >
                     Add an extra layer of security to your account.
                   </p>
@@ -631,7 +631,7 @@ const breadcrumbItems: BreadcrumbItem[] = [
               </div>
             </div>
 
-            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-neutral-400">
               <Checkbox disabled checked />
               <span>
                 Your data is encrypted and stored securely.

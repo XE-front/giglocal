@@ -1,47 +1,93 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ArrowLeft } from 'lucide-vue-next';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import { home } from '@/routes';
 
-const page = usePage();
-const name = page.props.name;
-
 defineProps<{
-    title?: string;
-    description?: string;
+    title: string;
+    description: string;
+    image: string;
+    headline: string;
+    points: string[];
 }>();
 </script>
 
 <template>
+    <Head>
+        <link
+            href="https://fonts.bunny.net/css?family=hanken-grotesk:400,500,600,700,800"
+            rel="stylesheet"
+        />
+    </Head>
+
     <div
-        class="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0"
+        class="grid min-h-svh bg-background font-['Hanken_Grotesk',sans-serif] text-foreground lg:grid-cols-2"
     >
-        <div
-            class="relative hidden h-full flex-col bg-muted p-10 text-white lg:flex dark:border-r"
+        <aside
+            class="relative hidden overflow-hidden bg-[#0b1d46] text-white lg:block"
         >
-            <div class="absolute inset-0 bg-zinc-900" />
-            <Link
-                :href="home()"
-                class="relative z-20 flex items-center text-lg font-medium"
-            >
-                <AppLogoIcon class="mr-2 size-8 fill-current text-white" />
-                {{ name }}
-            </Link>
-        </div>
-        <div class="lg:p-8">
+            <img
+                :src="image"
+                alt=""
+                class="absolute inset-0 size-full object-cover"
+            />
             <div
-                class="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]"
-            >
-                <div class="flex flex-col space-y-2 text-center">
-                    <h1 class="text-xl font-medium tracking-tight" v-if="title">
-                        {{ title }}
-                    </h1>
-                    <p class="text-sm text-muted-foreground" v-if="description">
-                        {{ description }}
-                    </p>
-                </div>
-                <slot />
+                class="absolute inset-0 bg-gradient-to-t from-[#0b1228] via-[#0b1228]/70 to-[#0b1228]/30"
+            />
+            <div class="relative flex h-full flex-col justify-end p-12 xl:p-16">
+                <h2
+                    class="max-w-md text-4xl leading-tight font-extrabold text-balance"
+                >
+                    {{ headline }}
+                </h2>
+                <ul class="mt-6 space-y-3 text-slate-200">
+                    <li
+                        v-for="point in points"
+                        :key="point"
+                        class="flex items-center gap-3"
+                    >
+                        <span
+                            class="size-2 shrink-0 rounded-full bg-[#356df1]"
+                            aria-hidden="true"
+                        />
+                        {{ point }}
+                    </li>
+                </ul>
             </div>
+        </aside>
+
+        <div class="flex flex-col px-6 py-8">
+            <div class="flex items-center justify-between">
+                <Link :href="home()" class="flex items-center gap-2">
+                    <img
+                        src="/logo/GigLocalIcon.png"
+                        alt=""
+                        class="size-9 object-contain"
+                    />
+                    <span class="text-xl font-extrabold tracking-tight"
+                        >GigLocal</span
+                    >
+                </Link>
+                <div class="flex items-center gap-4">
+                    <Link
+                        :href="home()"
+                        class="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground"
+                    >
+                        <ArrowLeft class="size-4" aria-hidden="true" />
+                        Home
+                    </Link>
+                    <ThemeToggle />
+                </div>
+            </div>
+
+            <main class="m-auto w-full max-w-sm py-10">
+                <h1 class="text-3xl font-extrabold tracking-tight">
+                    {{ title }}
+                </h1>
+                <p class="mt-2 mb-8 text-muted-foreground">{{ description }}</p>
+                <slot />
+            </main>
         </div>
     </div>
 </template>

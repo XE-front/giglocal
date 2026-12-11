@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Form, Head } from "@inertiajs/vue3";
-import {ref, computed} from 'vue';
+import { Check, Circle } from 'lucide-vue-next';
+import { ref, computed } from 'vue';
 import InputError from "@/components/InputError.vue";
 import PasswordInput from "@/components/PasswordInput.vue";
 import TextLink from "@/components/TextLink.vue";
@@ -8,22 +9,34 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import AuthBase from "@/layouts/AuthLayout.vue";
+import AuthBase from "@/layouts/auth/AuthSplitLayout.vue";
 import { login } from "@/routes";
 import { store } from "@/routes/register";
 
 const password = ref('');
-const hasMinLength = computed(() => password.value.length >= 9);
-const hasUppercase = computed(() => /[A-Z]/.test(password.value));
-const hasNumber = computed(() => /\d/.test(password.value));
-const hasSpecial = computed(() => /[^A-Za-z0-9]/.test(password.value));
+// Mirrors app/Concerns/PasswordValidationRules.php
+const rules = computed(() => [
+    { label: '9+ characters', met: password.value.length >= 9 },
+    {
+        label: 'Upper and lowercase',
+        met: /\p{Lu}/u.test(password.value) && /\p{Ll}/u.test(password.value),
+    },
+    { label: 'A number', met: /\d/.test(password.value) },
+    { label: 'A symbol', met: /[^A-Za-z0-9]/.test(password.value) },
+]);
 </script>
 
 <template>
     <AuthBase
-      title="Create an account"
-      description="Enter your details below to create your account"
-      class="border border-slate-200 dark:border-slate-700 rounded-lg p-8 bg-white dark:bg-slate-900 shadow-md"
+      title="Create your account"
+      description="Find help nearby or start offering your own skill."
+      image="/images/about-woodwork.jpg"
+      headline="Turn your skill into local work"
+      :points="[
+        'Post a gig and set your price',
+        'Charge per hour, day or project',
+        'Reach neighbors in your barangay',
+      ]"
     >
       <Head title="Register" />
 
@@ -38,6 +51,7 @@ const hasSpecial = computed(() => /[^A-Za-z0-9]/.test(password.value));
             <Label for="name">Name</Label>
             <Input
               id="name"
+              class="h-11"
               type="text"
               required
               autofocus
@@ -53,6 +67,7 @@ const hasSpecial = computed(() => /[^A-Za-z0-9]/.test(password.value));
             <Label for="email">Email address</Label>
             <Input
               id="email"
+              class="h-11"
               type="email"
               required
               :tabindex="2"
@@ -67,6 +82,7 @@ const hasSpecial = computed(() => /[^A-Za-z0-9]/.test(password.value));
             <Label for="password">Password</Label>
             <PasswordInput
               id="password"
+              class="h-11"
               required
               :tabindex="3"
               autocomplete="new-password"
@@ -75,34 +91,26 @@ const hasSpecial = computed(() => /[^A-Za-z0-9]/.test(password.value));
               v-model = "password"
             />
             <InputError :message="errors.password" />
-            <ul class="text-xs mt-1 space-y-1">
-                <li :class="hasMinLength ? 'text-green-600' : 'text-slate-500'">
-                    <span v-if="hasMinLength">✔</span>
-                    <span v-else>✖</span>
-                    &nbsp;At least 9 characters
-                </li>
-                <li :class="hasUppercase ? 'text-green-600' : 'text-slate-500'">
-                    <span v-if="hasUppercase">✔</span>
-                    <span v-else>✖</span>
-                    &nbsp;At least one uppercase letter
-                </li>
-                <li :class="hasNumber ? 'text-green-600' : 'text-slate-500'">
-                    <span v-if="hasNumber">✔</span>
-                    <span v-else>✖</span>
-                    &nbsp;At least one number
-                </li>
-                <li :class="hasSpecial ? 'text-green-600' : 'text-slate-500'">
-                    <span v-if="hasSpecial">✔</span>
-                    <span v-else>✖</span>
-                    &nbsp;At least one special character
-                </li>
-                </ul>
+            <ul class="mt-1 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+              <li
+                v-for="rule in rules"
+                :key="rule.label"
+                class="flex items-center gap-1.5"
+                :class="rule.met ? 'text-green-600' : 'text-muted-foreground'"
+              >
+                <Check v-if="rule.met" class="size-3.5" aria-hidden="true" />
+                <Circle v-else class="size-3.5" aria-hidden="true" />
+                {{ rule.label }}
+                <span class="sr-only">{{ rule.met ? '(met)' : '(not met)' }}</span>
+              </li>
+            </ul>
           </div>
 
           <div class="grid gap-2">
             <Label for="password_confirmation">Confirm password</Label>
             <PasswordInput
               id="password_confirmation"
+              class="h-11"
               required
               :tabindex="4"
               autocomplete="new-password"
@@ -114,7 +122,7 @@ const hasSpecial = computed(() => /[^A-Za-z0-9]/.test(password.value));
 
           <Button
             type="submit"
-            class="mt-2 w-full"
+            class="mt-2 h-11 w-full bg-[#356df1] text-base font-bold text-white hover:bg-[#2757cc]"
             tabindex="5"
             :disabled="processing"
             data-test="register-user-button"

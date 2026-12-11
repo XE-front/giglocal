@@ -65,7 +65,7 @@ const deleteGig = (gig: Gig) => {
   <Head title="Draft Gigs" />
 
   <AppLayout :breadcrumbs="breadcrumbs">
-    <div class="flex h-full flex-1 flex-col gap-6 bg-white dark:bg-slate-950 p-4">
+    <div class="flex h-full flex-1 flex-col gap-6 bg-white dark:bg-neutral-950 p-4">
       <!-- Header -->
       <section
         class="rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-5 text-white shadow-md"
@@ -93,14 +93,14 @@ const deleteGig = (gig: Gig) => {
 
       <!-- Filters -->
       <section
-        class="rounded-xl bg-white dark:bg-slate-800 px-6 py-4 shadow-sm border border-slate-200 dark:border-slate-700"
+        class="rounded-xl bg-white dark:bg-neutral-800 px-6 py-4 shadow-sm border border-slate-200 dark:border-neutral-700"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 class="text-sm font-semibold text-slate-800 dark:text-white">
               Your draft gigs
             </h2>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">
               Continue editing drafts and publish them when you're ready.
             </p>
           </div>
@@ -116,7 +116,7 @@ const deleteGig = (gig: Gig) => {
                 v-model="searchTerm"
                 type="text"
                 placeholder="Search by title or category"
-                class="w-full rounded-lg border border-slate-200 bg-white px-9 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                class="w-full rounded-lg border border-slate-200 bg-white px-9 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:border-amber-500 focus:outline-none focus:ring-2 focus:ring-amber-500/20 dark:border-neutral-600 dark:bg-neutral-900 dark:text-white"
               />
             </div>
           </div>
@@ -125,47 +125,47 @@ const deleteGig = (gig: Gig) => {
 
       <!-- Draft gig list -->
       <section
-        class="rounded-xl bg-white dark:bg-slate-800 px-4 py-4 shadow-sm border border-slate-200 dark:border-slate-700"
+        class="rounded-xl bg-white dark:bg-neutral-800 px-4 py-4 shadow-sm border border-slate-200 dark:border-neutral-700"
       >
         <div class="hidden md:block">
-          <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-sm">
-            <thead class="bg-slate-50 dark:bg-slate-900/40">
+          <table class="min-w-full divide-y divide-slate-200 dark:divide-neutral-700 text-sm">
+            <thead class="bg-slate-50 dark:bg-neutral-900/40">
               <tr>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-400">
                   Gig
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-400">
                   Category
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-400">
                   Price
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-400">
                   Last updated
                 </th>
-                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-neutral-400">
                     Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 dark:divide-slate-700/70">
+            <tbody class="divide-y divide-slate-100 dark:divide-neutral-700/70">
               <tr
                 v-for="gig in filteredGigs"
                 :key="gig.id"
-                class="hover:bg-slate-50/80 dark:hover:bg-slate-700/40 transition"
+                class="hover:bg-slate-50/80 dark:hover:bg-neutral-700/40 transition"
               >
                 <td class="px-4 py-3 align-top">
                   <p class="font-medium text-slate-900 dark:text-white">
                     {{ gig.title || 'Untitled draft' }}
                   </p>
                 </td>
-                <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-200">
+                <td class="px-4 py-3 align-top text-slate-700 dark:text-neutral-200">
                   {{ gig.category || '—' }}
                 </td>
-                <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-200">
+                <td class="px-4 py-3 align-top text-slate-700 dark:text-neutral-200">
                   <span v-if="gig.price !== null && gig.price !== ''">
                     {{ gig.price }}
-                    <span class="text-xs text-slate-500 dark:text-slate-400">
+                    <span class="text-xs text-slate-500 dark:text-neutral-400">
                       / {{ gig.price_type.replace('per ', '') }}
                     </span>
                   </span>
@@ -173,13 +173,13 @@ const deleteGig = (gig: Gig) => {
                     Not set
                   </span>
                 </td>
-                <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-200">
+                <td class="px-4 py-3 align-top text-slate-700 dark:text-neutral-200">
                   {{ gig.updated_at }}
                 </td>
                 <td class="px-4 py-3 align-top text-right relative">
                     <button
                         type="button"
-                        class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
+                        class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 dark:text-neutral-300 dark:hover:bg-neutral-700"
                         @click="toggleMenu(gig.id)"
                     >
                         ⋮
@@ -187,11 +187,11 @@ const deleteGig = (gig: Gig) => {
 
                     <div
                         v-if="openMenuId === gig.id"
-                        class="absolute right-0 mt-1 w-32 rounded-md border border-slate-200 bg-white py-1 text-xs shadow-lg dark:border-slate-700 dark:bg-slate-800"
+                        class="absolute right-0 mt-1 w-32 rounded-md border border-slate-200 bg-white py-1 text-xs shadow-lg dark:border-neutral-700 dark:bg-neutral-800"
                     >
                         <button
                         type="button"
-                        class="block w-full px-3 py-1.5 text-left text-slate-700 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-700"
+                        class="block w-full px-3 py-1.5 text-left text-slate-700 hover:bg-slate-50 dark:text-neutral-100 dark:hover:bg-neutral-700"
                         @click="goToEdit(gig.id)"
                         >
                         Edit
@@ -210,7 +210,7 @@ const deleteGig = (gig: Gig) => {
               <tr v-if="!filteredGigs.length">
                 <td
                   colspan="4"
-                  class="px-4 py-6 text-center text-sm text-slate-500 dark:text-slate-400"
+                  class="px-4 py-6 text-center text-sm text-slate-500 dark:text-neutral-400"
                 >
                   You don't have any draft gigs yet.
                 </td>
@@ -224,18 +224,18 @@ const deleteGig = (gig: Gig) => {
           <div
             v-for="gig in filteredGigs"
             :key="gig.id"
-            class="rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900"
+            class="rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-sm dark:border-neutral-700 dark:bg-neutral-900"
           >
             <h3 class="font-semibold text-slate-900 dark:text-white">
               {{ gig.title || 'Untitled draft' }}
             </h3>
-            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p class="mt-0.5 text-xs text-slate-500 dark:text-neutral-400">
               {{ gig.category || 'No category' }} • {{ gig.updated_at }}
             </p>
-            <p class="mt-2 text-sm text-slate-800 dark:text-slate-100">
+            <p class="mt-2 text-sm text-slate-800 dark:text-neutral-100">
               <span v-if="gig.price !== null && gig.price !== ''">
                 {{ gig.price }}
-                <span class="text-xs text-slate-500 dark:text-slate-400">
+                <span class="text-xs text-slate-500 dark:text-neutral-400">
                   / {{ gig.price_type.replace('per ', '') }}
                 </span>
               </span>
@@ -245,7 +245,7 @@ const deleteGig = (gig: Gig) => {
             </p>
           </div>
 
-          <p v-if="!filteredGigs.length" class="text-center text-sm text-slate-500 dark:text-slate-400">
+          <p v-if="!filteredGigs.length" class="text-center text-sm text-slate-500 dark:text-neutral-400">
             You don't have any draft gigs yet.
           </p>
         </div>

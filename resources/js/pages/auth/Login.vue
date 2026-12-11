@@ -8,7 +8,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import AuthBase from '@/layouts/AuthLayout.vue';
+import AuthBase from '@/layouts/auth/AuthSplitLayout.vue';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
@@ -22,9 +22,15 @@ defineProps<{
 
 <template>
     <AuthBase
-        title="Log in to your account"
-        description="Enter your email and password below to log in"
-        class="border border-slate-200 dark:border-slate-700 rounded-lg p-8 bg-white dark:bg-slate-900 shadow-md"
+        title="Welcome back"
+        description="Log in with your email and password."
+        image="/images/about-delivery.jpg"
+        headline="Your neighborhood, ready to help"
+        :points="[
+            'Browse services by category',
+            'Manage the gigs you offer',
+            'Made for General Santos City',
+        ]"
     >
         <Head title="Log in" />
 
@@ -46,6 +52,7 @@ defineProps<{
                     <Label for="email">Email address</Label>
                     <Input
                         id="email"
+                        class="h-11"
                         type="email"
                         name="email"
                         required
@@ -71,6 +78,7 @@ defineProps<{
                     </div>
                     <PasswordInput
                         id="password"
+                        class="h-11"
                         name="password"
                         required
                         :tabindex="2"
@@ -89,7 +97,7 @@ defineProps<{
 
                 <Button
                     type="submit"
-                    class="mt-4 w-full"
+                    class="mt-2 h-11 w-full bg-[#356df1] text-base font-bold text-white hover:bg-[#2757cc]"
                     :tabindex="4"
                     :disabled="processing"
                     data-test="login-button"
@@ -104,7 +112,7 @@ defineProps<{
                 v-if="canRegister"
             >
                 Don't have an account?
-                <TextLink :href="register()" :tabindex="5">Sign up</TextLink>
+                <TextLink :href="register()" :tabindex="6">Sign up</TextLink>
             </div>
         </Form>
     </AuthBase>
